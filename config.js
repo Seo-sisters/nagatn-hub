@@ -3,5 +3,5 @@ window.HUB_CONFIG = {
   // 구글 클라우드 OAuth 클라이언트 ID (라잇웨잇·그린노트와 같은 프로젝트의 것)
   clientId: '85395001678-cf349inm0rdeplj501bp6c26hqnhmgm3.apps.googleusercontent.com',
   // Cloudflare Worker 주소 (비서 서버). 예: https://nagatn-hub.<이름>.workers.dev
-  workerUrl: 'https://YOUR_WORKER.workers.dev'
+  workerUrl: 'https://nagatn-hub-api.twobok-ai.workers.dev'
 };
