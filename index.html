@@ -8,7 +8,6 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <script src="config.js"></script>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <title>Nagatn Hub</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Lora:wght@600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -173,19 +172,27 @@ const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ==
 let token = store.get('hubTok', null), tokenClient = null, waiters = [];
 const valid = () => !!(token && token.exp > Date.now() + 60000);
 function setLoginUI() { const b = $('login'); if (!b) return; b.style.display = valid() ? 'none' : ''; }
+// 팝업 대신 구글 로그인 페이지로 넘어갔다가 돌아오는 방식 (앱 안 브라우저에서도 동작)
+const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
 function login() {
-  if (!tokenClient && window.google?.accounts?.oauth2) {
-    tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: CFG.clientId, scope: 'https://www.googleapis.com/auth/spreadsheets openid email',
-      callback: r => {
-        if (r.access_token) { token = { v: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 }; store.set('hubTok', token); setLoginUI(); waiters.splice(0).forEach(w => w.ok()); loadStats(); }
-        else waiters.splice(0).forEach(w => w.no(new Error('구글 연결이 취소됐어요')));
-      }
-    });
-  }
-  if (!tokenClient) return Promise.reject(new Error('구글 로그인을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요'));
-  return new Promise((ok, no) => { waiters.push({ ok, no }); tokenClient.requestAccessToken({ prompt: '' }); });
+  if (!CFG.clientId || CFG.clientId.startsWith('YOUR_')) return Promise.reject(new Error('config.js에 구글 클라이언트 ID를 넣어 주세요'));
+  const st = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  store.set('hubOauthState', st);
+  const q = new URLSearchParams({ client_id: CFG.clientId, redirect_uri: REDIRECT, response_type: 'token', scope: 'https://www.googleapis.com/auth/spreadsheets openid email', include_granted_scopes: 'true', state: st });
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + q;
+  return new Promise(() => {});
 }
+function takeToken() {
+  const h = new URLSearchParams((location.hash || '').slice(1));
+  if (!h.get('access_token') && !h.get('error')) return;
+  const ok = h.get('state') && h.get('state') === store.get('hubOauthState', '');
+  store.set('hubOauthState', '');
+  if (ok && h.get('access_token')) { token = { v: h.get('access_token'), exp: Date.now() + (Number(h.get('expires_in')) || 3600) * 1000 }; store.set('hubTok', token); }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+  if (h.get('error')) setTimeout(() => toast('구글 연결이 취소됐어요'), 300);
+  else setTimeout(() => { setLoginUI(); loadStats(); }, 0);
+}
+takeToken(); addEventListener('hashchange', takeToken);
 async function api(path, method = 'GET', body) {
   if (!valid()) throw { code: 'login', message: '구글 연결이 필요해요. 오른쪽 위 [구글 연결]을 눌러 주세요' };
   const r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + path, { method, headers: { Authorization: 'Bearer ' + token.v, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
