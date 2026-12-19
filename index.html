@@ -4,120 +4,154 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>Nagatn Hub</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Lora:wght@600&family=IBM+Plex+Mono:wght@500&display=swap">
 <script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<title>Nagatn Hub</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Lora:wght@600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-:root{--ink:#34302B;--sub:#5E5448;--mute:#6A5F52;--line:#D9D6D1;--line2:#E6E3DF;--line3:#EEECE9;--walnut:#72543D;--sage:#5E6B54;--wood:#8A6C4E;--char:#34302B}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:light;--ink:#34302B;--sub:#5E5448;--mute:#6A5F52;--line:#D9D6D1;--line2:#E6E3DF;--line3:#EEECE9;--walnut:#72543D;--sage:#5E6B54;--wood:#8A6C4E;--char:#34302B}
+*{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#1f1b17;overflow:hidden}
 body{font-family:'Noto Sans KR',sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center}
 button,input,textarea{font-family:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid #4A6FA5;outline-offset:2px}
 .mono{font-family:'IBM Plex Mono',monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
 #wrap{width:390px;height:844px;flex:none;position:relative}
 #stage{width:390px;height:844px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#EAE0D0}
 .abs{position:absolute}
-#bg{left:0;top:0;width:390px;height:640px;object-fit:cover;object-position:50% 60%;transition:filter .4s}
+#bg,#fg{left:0;top:0;width:390px;height:640px;object-fit:cover;object-position:50% 60%;transition:filter .4s}
+#fg{clip-path:polygon(0 278px,96px 278px,96px 408px,109px 408px,109px 344px,278px 344px,278px 408px,308px 408px,308px 352px,390px 352px,390px 640px,0 640px);z-index:3;pointer-events:none}
 #hdr{left:0;top:0;right:0;height:56px;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px 0 14px;z-index:8}
 #hdr .brand{font-family:'Lora',serif;font-size:21px;font-weight:600;color:#4A3A2C;flex:1}
-.ib{height:36px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;padding:0 10px;font-size:12px;font-weight:700}
+.ib{width:40px;height:40px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;position:relative;padding:0}
+.dot{position:absolute;top:7px;right:8px;width:6px;height:6px;background:#B4561A;display:none}
+.panel{background:rgba(255,255,255,.96);border:1px solid var(--line);z-index:4;transition:opacity .35s}
 .hot{background:transparent;border:0;padding:0;z-index:4}
-.hot i{position:absolute;width:10px;height:10px;border:2px solid #fff;background:rgba(255,255,255,.35);box-shadow:0 0 0 1px rgba(0,0,0,.25);animation:pl 2.4s ease-in-out infinite}
-@keyframes pl{50%{transform:scale(1.4);opacity:.5}}
-.badge{background:rgba(255,255,255,.95);border:1px solid var(--line);font-size:11px;font-weight:700;padding:2px 6px;z-index:5;pointer-events:none;white-space:nowrap}
-#sec{left:237px;top:142px;height:196px;opacity:0;z-index:2;pointer-events:none;transition:opacity .3s}
-#bubble{left:12px;top:72px;width:180px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--wood);padding:10px 12px;z-index:7;display:none}
-#bubble b{display:block;font-size:11px;margin-bottom:3px}#bubble p{margin:0;font-size:13px;line-height:1.55}
-#menu{left:0;right:0;top:640px;bottom:0;border-top:3px solid #B99A78;padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
-#menu>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#greet{position:relative;font-size:12px;color:#F3EADC}
-#btns{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.mb{height:132px;background:#fff;border:1px solid var(--line);border-top:4px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0}
-.mb b{font-size:13px}.mb small{font-size:10px;color:var(--mute)}
-#sheet{left:10px;right:10px;top:300px;bottom:10px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--wood);z-index:9;display:flex;flex-direction:column;transform:translateY(110%);opacity:0;transition:transform .4s,opacity .3s;pointer-events:none}
-#sheet.on{transform:none;opacity:1;pointer-events:auto}
-.sh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line2)}
-.sh div{flex:1}.sh small{font-size:11px;color:var(--mute)}.sh h2{margin:0;font-size:16px}
-#body{flex:1;overflow:auto}
-#foot{padding:8px 12px 10px;border-top:1px solid var(--line2);display:flex;gap:8px;align-items:center}
-#foot:empty{display:none}
-.b1{height:46px;border:0;background:var(--walnut);color:#fff;font-size:14px;font-weight:700;flex:1}
-.b2{height:46px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;padding:0 14px}
-.blk{padding:10px 14px 0}.blk h4{margin:0 0 4px;font-size:11px;color:var(--walnut)}
-.blk p{margin:0;display:flex;gap:7px;font-size:13px;line-height:1.6}
-.row{padding:8px 12px;border-bottom:1px solid var(--line3);display:flex;gap:9px;align-items:flex-start}
-.row .t{font-size:11px;color:var(--mute);width:42px;flex:none;padding-top:2px}
-.row .x{flex:1;font-size:13px}.row .x small{display:block;font-size:11px;color:var(--sub)}
-.tag{font-size:10px;font-weight:700;padding:2px 6px;border:1px solid var(--line);color:var(--sub);flex:none}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{height:32px;padding:0 11px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700}
-.chip.on{background:var(--char);color:#fff;border-color:var(--char)}
-textarea{border:1px solid var(--line);background:#fff;padding:9px;font-size:16px;outline:none;width:100%;resize:none}
-textarea:focus{border-color:var(--ink)}
-.empty{padding:18px 14px;font-size:13px;color:var(--mute)}
-.note{font-size:11px;color:var(--mute);padding:6px 12px}
-#toast{left:20px;right:20px;top:66px;background:var(--char);color:#fff;font-size:13px;padding:10px 12px;z-index:20;display:none}
-.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--wood);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
-@keyframes sp{to{transform:rotate(360deg)}}
-.cork{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
-.post{min-height:84px;padding:10px;font-size:13px;line-height:1.5;border:0;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.18)}
-.post small{display:block;font-size:10px;color:var(--sub);margin-top:6px}
+#login{width:auto;padding:0 10px;font-size:12px;font-weight:700}
 .mate{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line3)}
 .mate .ph{width:64px;height:76px;overflow:hidden;position:relative;background:#E9E7E3;flex:none}
 .mate .ph img{position:absolute;width:130px;left:-33px;top:-3px}
 .mate .x{flex:1}.mate b{font-size:14px}.mate small{display:block;font-size:11px;color:var(--sub)}
 .bar{height:6px;background:var(--line3);margin-top:5px}.bar i{display:block;height:100%}
 .go{height:44px;border:0;color:#fff;font-weight:700;font-size:13px;padding:0 14px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cork{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+.post{min-height:84px;padding:10px;font-size:13px;line-height:1.5;border:0;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.post small{display:block;font-size:10px;color:var(--sub);margin-top:6px}
+#sec{left:237px;top:142px;height:196px;opacity:0;z-index:2;pointer-events:none;transition:opacity .3s}
+#shadow{left:270px;top:329px;width:64px;height:12px;background:radial-gradient(ellipse at center,rgba(40,28,18,.45),rgba(40,28,18,0) 70%);opacity:0;z-index:2;pointer-events:none;transition:opacity .3s}
+#tap{left:125px;top:150px;width:130px;height:190px;background:transparent;border:0;z-index:5;display:none}
+#bubble{left:12px;top:72px;width:162px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--wood);padding:10px 12px;z-index:7;display:none}
+#bubble b{display:block;font-size:11px;margin-bottom:3px}
+#bubble p{margin:0;font-size:13px;line-height:1.55}
+#menu{left:0;right:0;top:640px;bottom:0;border-top:3px solid #B99A78;padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+#menu>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#greet{position:relative;font-size:12px;color:#F3EADC}
+#btns{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mb{height:132px;background:#fff;border:1px solid var(--line);border-top:4px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0}
+.mb b{font-size:13px}.mb small{font-size:10px;color:var(--mute)}
+#sheet{left:10px;right:10px;top:400px;bottom:10px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--wood);z-index:9;display:flex;flex-direction:column;transform:translateY(110%);opacity:0;transition:transform .45s,opacity .3s;pointer-events:none}
+#sheet.on{transform:none;opacity:1;pointer-events:auto}
+#sheet.tall{top:300px}
+.sh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line2)}
+.sh div{flex:1}.sh small{font-size:11px;color:var(--mute)}.sh h2{margin:0;font-size:16px}
+#pager{font-size:11px;color:var(--sub)}
+#body{flex:1;overflow:auto}
+#foot{padding:8px 12px 10px;border-top:1px solid var(--line2);display:flex;gap:8px;align-items:center}
+#foot:empty{display:none}
+.b1{height:46px;border:0;background:var(--walnut);color:#fff;font-size:14px;font-weight:700;flex:1}
+.b2{height:46px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;padding:0 14px}
+.blk{padding:10px 14px 0}
+.blk h4{margin:0 0 3px;font-size:11px}
+.blk p{margin:0;display:flex;gap:7px;font-size:13px;line-height:1.55}
+.row{padding:8px 12px;border-bottom:1px solid var(--line3);display:flex;gap:9px;align-items:flex-start}
+.row .t{font-size:11px;color:var(--mute);width:38px;flex:none;padding-top:2px}
+.row .x{flex:1;font-size:13px}
+.row .x small{display:block;font-size:11px;color:var(--sub)}
+.tag{font-size:10px;font-weight:700;padding:2px 6px;border:1px solid var(--line);color:var(--sub);flex:none}
+.chk{width:22px;height:22px;border:1px solid var(--sage);background:var(--sage);flex:none;display:flex;align-items:center;justify-content:center;padding:0;margin-top:1px}
+.chk.off{background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:32px;padding:0 11px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700}
+.chip.on{background:var(--char);color:#fff;border-color:var(--char)}
+textarea,input[type=text]{border:1px solid var(--line);background:#fff;padding:9px;font-size:16px;outline:none;width:100%}
+textarea:focus,input[type=text]:focus{border-color:var(--ink)}
+.empty{padding:18px 14px;font-size:13px;color:var(--mute)}
+.note{font-size:11px;color:var(--mute);padding:6px 12px}
+#toast{left:20px;right:20px;top:66px;background:var(--char);color:#fff;font-size:13px;padding:10px 12px;z-index:20;display:none}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--wood);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
-</head>
-<body>
 <div id="wrap"><div id="stage">
   <img id="bg" class="abs" alt="">
   <div id="hdr" class="abs">
     <img src="img/logo.png" alt="" style="width:34px;height:29px;object-fit:contain">
     <div class="brand">Nagatn Hub.</div>
-    <div id="clock" class="mono" style="font-size:11px;color:var(--sub)"></div>
+    <div id="clock" class="mono" style="font-size:11px;color:var(--sub);margin-right:4px"></div>
     <button class="ib" id="login">구글 연결</button>
+    <button class="ib" id="bell" aria-label="업데이트 대기 보기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#72543D" stroke-width="1.8" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20h4"/></svg><span class="dot" id="bellDot"></span></button>
   </div>
-
-  <button class="hot abs" id="hLaptop" aria-label="노트북: 오늘 일정과 할일" style="left:112px;top:345px;width:162px;height:128px"><i style="left:74px;top:40px;border-color:#72543D"></i></button>
-  <button class="hot abs" id="hMug" aria-label="머그컵: 오늘 카페인" style="left:350px;top:396px;width:40px;height:70px"><i style="left:14px;top:22px"></i></button>
-  <button class="hot abs" id="hPlant" aria-label="화분: 연속 기록" style="left:180px;top:150px;width:86px;height:190px"><i style="left:38px;top:60px"></i></button>
-  <button class="hot abs" id="hCork" aria-label="코르크보드: 대기 메모" style="left:95px;top:155px;width:108px;height:62px"><i style="left:48px;top:24px"></i></button>
-  <button class="hot abs" id="hDoor" aria-label="문: 비서 부르기" style="left:268px;top:108px;width:92px;height:236px"><i style="left:40px;top:110px"></i></button>
-  <div class="badge abs" id="bCaf" style="left:330px;top:470px"></div>
-  <div class="badge abs" id="bPlant" style="left:192px;top:336px"></div>
-  <div class="badge abs" id="bCork" style="left:110px;top:222px"></div>
-
+  <div id="shadow" class="abs"></div>
   <img id="sec" class="abs" alt="">
+  <img id="fg" class="abs" alt="">
+  <img id="oScreen" class="abs" src="img/screen-cal.png" alt="" style="left:116px;top:351px;width:156px;height:84px;z-index:3;pointer-events:none;display:none">
+  <img id="oPlant" class="abs" alt="" style="z-index:3;pointer-events:none;display:none">
+  <img id="oMug" class="abs" alt="" style="z-index:3;pointer-events:none;display:none">
+  <div id="oNotes" class="abs" style="left:0;top:0;z-index:1;pointer-events:none"></div>
+  <div id="hots">
+  <button class="hot abs" id="hLaptop" aria-label="노트북: 오늘 일정과 할일" style="left:112px;top:345px;width:162px;height:128px"></button>
+  <button class="hot abs" id="hMug" aria-label="머그컵: 오늘 카페인" style="left:346px;top:388px;width:44px;height:84px"></button>
+  <button class="hot abs" id="hPlant" aria-label="화분: 연속 기록" style="left:0;top:400px;width:92px;height:95px"></button>
+  <button class="hot abs" id="hCork" aria-label="코르크보드: 보내기 전 메모" style="left:95px;top:155px;width:108px;height:62px"></button>
+  <button class="hot abs" id="hDoor" aria-label="문: 비서 부르기" style="left:268px;top:108px;width:92px;height:236px"></button>
+  </div>
+  <button id="tap" class="abs" aria-label="비서 반응 보기"></button>
   <div id="bubble" class="abs"><b id="bWho"></b><p id="bText"></p></div>
-
   <div id="menu" class="abs">
     <img src="img/leather.jpg" alt="">
     <div id="greet"></div>
     <div id="btns"></div>
   </div>
   <div id="sheet" class="abs">
-    <div class="sh"><div><small id="kick"></small><h2 id="title"></h2></div>
-      <button class="ib" id="close" aria-label="닫기" style="width:36px;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34302B" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <div class="sh"><div><small id="kick"></small><h2 id="title"></h2></div><span id="pager" class="mono"></span>
+      <button class="ib" id="close" aria-label="닫기" style="width:36px;height:36px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34302B" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
     <div id="body"></div>
     <div id="foot"></div>
   </div>
   <div id="toast" class="abs" role="status"></div>
 </div></div>
 
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 {
-const C = window.HUB_CONFIG || {};
-const SH = C.sheets || {};
+const P = (n, k) => Array.from({ length: k }, (_, i) => `img/${n}-${i}.png`);
+const IMG = { b: P('briefing', 8), o: P('organize', 9), s: P('search', 6) };
+const BG = { morning: 'img/m-closed.jpg', day: 'img/d-closed.jpg', evening: 'img/e-closed.jpg' };
+const DOOR = { morning: 'img/m-open.jpg', day: 'img/d-open.jpg', evening: 'img/e-open.jpg' };
+const CFG = window.HUB_CONFIG || {};
+const SHEET = {
+  note: '15I5R-ZVgUCBkILKZ8kJmGXBVeVH0nb1PWql2yaqsCnE',
+  work: '1z-NNOUfjjjWm_sBoijen6E8aVrPvcvOSXJBiPicJCjw',
+  gym: '1mPf_92YAC_EsnPw0f3ljk_1U-8qC7gV5O5azViiJLP8',
+  ppl: '1begKFW_kmTywSSUmSvNyccP4Y0nTv6R_o1_A7fMWYRI',
+  bud: '1-yUUhdvxr4DeVduG7zeTAVXyQjQtGrrc3UH7JZveRLA'
+};
+const SERVER = 'Google Sheets';
+const WHO = { brief: ['브리핑 비서', '#8A6C4E', 'b'], send: ['정리 비서', '#5E6B54', 'o'], search: ['검색 비서', '#34302B', 's'] };
+const TAPS = {
+  b: [[3, '음, 같이 고민해 볼게요.'], [2, '잘하고 계세요!'], [0, '언제든 불러 주세요.']],
+  o: [[4, '애매한 건 빼고 보내셔도 돼요.'], [1, '안녕하세요!'], [7, '금방 정리해 드릴게요.']],
+  s: [[4, '기간을 말해 주시면 더 정확해요.'], [5, '찾으면 바로 보여 드릴게요.'], [0, '기록실은 늘 열려 있어요.']]
+};
 const $ = id => document.getElementById(id);
+const clean = v => { const t = String(v ?? ''); return t.startsWith('enc:v1:') ? '' : t; };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -125,243 +159,772 @@ const hm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
 const iso = d => ymd(d) + 'T' + hm(d) + ':' + pad(d.getSeconds()) + '+09:00';
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
-const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-function timeKey() { const h = new Date().getHours(); return h >= 6 && h < 11 ? 'm' : h >= 11 && h < 18 ? 'd' : 'e'; }
-function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3500); }
+const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- 화면 맞춤 ---------- */
-function fit() { const s = Math.min(innerWidth / 390, innerHeight / 844); $('stage').style.transform = `scale(${s})`; $('wrap').style.width = 390 * s + 'px'; $('wrap').style.height = 844 * s + 'px'; }
-addEventListener('resize', fit); fit();
-function tick() {
-  const d = new Date(); $('clock').textContent = hm(d);
-  const tk = timeKey();
-  $('greet').innerHTML = `<b>${hm(d)}</b> · ${tk === 'm' ? '좋은 아침이에요' : tk === 'd' ? '오늘도 화이팅이에요' : '오늘 하루 수고하셨어요'}`;
-  if (!door) $('bg').src = `img/${tk}-closed.jpg`;
-}
-let door = false;
-setInterval(tick, 30000); tick();
+let S = { mode: 'idle', phase: '', pose: 0, say: '', tap: -1, deck: [], card: 0, items: [], memos: [], query: '', results: null, cat: '' };
+let timers = [];
+const later = (ms, f) => timers.push(setTimeout(f, rm ? 0 : ms));
+const clearT = () => { timers.forEach(clearTimeout); timers = []; };
+
+function timeKey() { const h = new Date().getHours(); return h >= 6 && h < 11 ? 'morning' : h >= 11 && h < 18 ? 'day' : 'evening'; }
 
 /* ---------- 구글 로그인 · 시트 ---------- */
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let token = store.get('hubTok', null), tokenClient = null, waiters = [];
-const valid = () => token && token.exp > Date.now() + 60000;
-function setLoginUI() { $('login').textContent = valid() ? '연결됨' : '구글 연결'; $('login').style.color = valid() ? '#4F6B45' : ''; }
-setLoginUI();
-function initGis() {
-  if (tokenClient || !window.google?.accounts?.oauth2) return;
-  tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: C.clientId, scope: 'https://www.googleapis.com/auth/spreadsheets',
-    callback: r => {
-      if (r.access_token) { token = { v: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 }; store.set('hubTok', token); setLoginUI(); waiters.splice(0).forEach(w => w.ok()); loadAll(); }
-      else waiters.splice(0).forEach(w => w.no(new Error('로그인이 취소됐어요')));
-    }
-  });
-}
-function login(prompt) {
-  initGis();
+const valid = () => !!(token && token.exp > Date.now() + 60000);
+function setLoginUI() { const b = $('login'); if (!b) return; b.style.display = valid() ? 'none' : ''; }
+function login() {
+  if (!tokenClient && window.google?.accounts?.oauth2) {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CFG.clientId, scope: 'https://www.googleapis.com/auth/spreadsheets openid email',
+      callback: r => {
+        if (r.access_token) { token = { v: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 }; store.set('hubTok', token); setLoginUI(); waiters.splice(0).forEach(w => w.ok()); loadStats(); }
+        else waiters.splice(0).forEach(w => w.no(new Error('구글 연결이 취소됐어요')));
+      }
+    });
+  }
   if (!tokenClient) return Promise.reject(new Error('구글 로그인을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요'));
-  return new Promise((ok, no) => { waiters.push({ ok, no }); tokenClient.requestAccessToken({ prompt: prompt || '' }); });
+  return new Promise((ok, no) => { waiters.push({ ok, no }); tokenClient.requestAccessToken({ prompt: '' }); });
 }
-async function api(path, opt = {}) {
-  if (!valid()) throw new Error('구글 연결이 필요해요. 오른쪽 위 [구글 연결]을 눌러 주세요');
-  const r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + path, { ...opt, headers: { Authorization: 'Bearer ' + token.v, 'Content-Type': 'application/json' } });
-  if (r.status === 401) { token = null; store.set('hubTok', null); setLoginUI(); throw new Error('구글 연결이 끝났어요. 다시 연결해 주세요'); }
-  if (!r.ok) throw new Error('시트 오류 ' + r.status);
+async function api(path, method = 'GET', body) {
+  if (!valid()) throw { code: 'login', message: '구글 연결이 필요해요. 오른쪽 위 [구글 연결]을 눌러 주세요' };
+  const r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + path, { method, headers: { Authorization: 'Bearer ' + token.v, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { token = null; store.set('hubTok', null); setLoginUI(); throw { code: 'login', message: '구글 연결이 끝났어요. [구글 연결]을 다시 눌러 주세요' }; }
+  if (r.status === 429) throw { code: 'rate_limited' };
+  if (!r.ok) throw { message: '시트 오류 ' + r.status };
   return r.json();
 }
-const rows = async (id, range) => (await api(`${id}/values/${encodeURIComponent(range)}`)).values || [];
-const append = (id, range, values) => api(`${id}/values/${encodeURIComponent(range)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, { method: 'POST', body: JSON.stringify({ values }) });
-
-/* ---------- 데이터 ---------- */
-let D = { memo: [], caf: null, streak: null };
-async function loadAll() {
-  if (!valid()) { ['bCaf', 'bPlant', 'bCork'].forEach(i => $(i).style.display = 'none'); return; }
-  try {
-    const d = new Date(), today = ymd(d);
-    const [memo, meals, sess, sleep, cond] = await Promise.all([
-      rows(SH.note, '메모!A2:G'), rows(SH.gym, '식단!A2:J'), rows(SH.gym, '세션!A2:I'), rows(SH.gym, '수면!A2:A'), rows(SH.gym, "'컨디션 기록'!A2:E")
-    ]);
-    D.memo = memo.map((r, i) => ({ row: i + 2, id: r[0], at: r[1] || '', text: r[2] || '', cat: r[3] || '', st: r[4] || '', sentAt: r[6] || '' }));
-    // 카페인: 식단 카페인mg + 운동 전 섭취(세션) + 컨디션 기록 카페인
-    const cf = { 식단: 0, 운동: 0, 기록: 0 };
-    meals.filter(r => r[0] === today).forEach(r => cf.식단 += Number(r[9]) || 0);
-    sess.filter(r => r[0] === today).forEach(r => cf.운동 += Number(r[8]) || 0);
-    cond.filter(r => r[0] === today && r[2] === '카페인').forEach(r => cf.기록 += Number(r[4]) || 0);
-    D.caf = cf; D.cafItems = meals.filter(r => r[0] === today && Number(r[9]) > 0).map(r => [r[2], Number(r[9])]);
-    // 연속 기록: 식단·운동·수면·컨디션·메모 중 하나라도 있으면 기록한 날
-    const days = new Set([...meals, ...sess, ...sleep, ...cond].map(r => r[0]).concat(memo.map(r => (r[1] || '').slice(0, 10))).filter(Boolean));
-    let n = 0, start = days.has(today) ? 0 : 1;
-    while (days.has(ymd(addDays(d, -(start + n))))) n++;
-    D.streak = { n, today: days.has(today) };
-    badges();
-    purgeSent();
-  } catch (e) { toast(e.message); }
-}
-function badges() {
-  const tot = D.caf ? D.caf.식단 + D.caf.운동 + D.caf.기록 : 0;
-  $('bCaf').textContent = tot + 'mg'; $('bCaf').style.display = 'block'; $('bCaf').style.color = tot >= 400 ? '#B4483C' : '';
-  $('bPlant').textContent = D.streak.n + '일째'; $('bPlant').style.display = 'block';
-  const wait = D.memo.filter(m => m.st === '대기').length;
-  $('bCork').textContent = '메모 ' + wait; $('bCork').style.display = wait ? 'block' : 'none';
-}
-let purged = false;
-async function purgeSent() {
-  if (purged) return; purged = true;
-  const limit = Date.now() - 864e5;
-  const old = D.memo.filter(m => m.st === '전송됨' && m.sentAt && Date.parse(m.sentAt) < limit).map(m => m.row - 1).sort((a, b) => b - a);
-  if (!old.length) return;
-  try { await api(`${SH.note}:batchUpdate`, { method: 'POST', body: JSON.stringify({ requests: old.map(i => ({ deleteDimension: { range: { sheetId: 0, dimension: 'ROWS', startIndex: i, endIndex: i + 1 } } })) }) }); } catch (e) { purged = false; }
+// 예전(아티팩트) 코드와 같은 이름으로 시트를 읽고 써요. 값은 보낸 그대로(RAW) 적어요.
+async function gs(tool, input) {
+  const id = input.spreadsheetId, rg = encodeURIComponent(input.range || '');
+  if (tool === 'get_values') return api(`${id}/values/${rg}`);
+  if (tool === 'append_values') return api(`${id}/values/${rg}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, 'POST', { values: input.values });
+  if (tool === 'update_values') return api(`${id}/values/${rg}?valueInputOption=RAW`, 'PUT', { values: input.values });
+  if (tool === 'update_spreadsheet') return api(`${id}:batchUpdate`, 'POST', { requests: input.requests });
+  throw { message: '알 수 없는 작업' };
 }
 
-/* ---------- 시트(패널) ---------- */
-function sheet(on, o = {}) {
-  $('sheet').classList.toggle('on', on);
-  if (!on) return;
-  $('sheet').style.borderTopColor = o.color || '#8A6C4E';
-  $('kick').textContent = o.kick || ''; $('title').textContent = o.title || '';
-  $('body').innerHTML = o.body || ''; $('foot').innerHTML = o.foot || ''; $('body').scrollTop = 0;
+/* ---------- Claude (Cloudflare Worker 경유) ---------- */
+function parseJson(t) {
+  t = String(t || '').replace(/```json|```/g, '').trim();
+  try { return JSON.parse(t); } catch (e) {}
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) {} }
+  return { answer: t };
 }
-const needLogin = () => sheet(true, { color: '#4A6FA5', kick: '구글 연결', title: '먼저 연결해 주세요', body: '<div class="empty">수첩·워크로그·라잇웨잇 시트를 읽으려면 구글 계정 연결이 필요해요. 한 번 연결하면 1시간 동안 유지되고, 다시 누르면 바로 이어져요.</div>', foot: '<button class="b1" data-act="login" style="background:#4A6FA5">구글 연결</button>' });
-
-/* 노트북: 오늘 일정·할일 */
-async function showLaptop() {
-  if (!valid()) return needLogin();
-  sheet(true, { color: '#4A6FA5', kick: '노트북', title: '오늘', body: '<div class="empty"><span class="spin"></span>불러오는 중…</div>' });
-  try {
-    const d = new Date(), today = ymd(d), tmr = ymd(addDays(d, 1));
-    const [tasks, events, todo] = await Promise.all([rows(SH.work, 'tasks!A2:O'), rows(SH.work, 'events!A2:P'), rows(SH.note, '할일!A2:E')]);
-    const ev = events.filter(r => !r[13] && [today, tmr].includes(String(r[3] || '').slice(0, 10))).sort((a, b) => String(a[3]) < String(b[3]) ? -1 : 1);
-    const tk = tasks.filter(r => r[5] !== 'true' && !r[8] && r[4] && r[4] <= today).sort((a, b) => a[4] < b[4] ? -1 : 1);
-    const td = todo.filter(r => r[3] === '대기');
-    const evRow = r => { const s = String(r[3] || ''), day = s.slice(0, 10) === today ? '오늘' : '내일'; return `<div class="row"><span class="t mono">${r[5] === 'true' ? day : day + '<br>' + esc(s.slice(11, 16))}</span><span class="x">${esc(r[1])}${r[6] ? `<small>${esc(r[6])}</small>` : ''}</span></div>`; };
-    $('body').innerHTML =
-      `<div class="blk"><h4>일정 · 오늘과 내일</h4></div>${ev.length ? ev.map(evRow).join('') : '<div class="empty">일정이 없어요.</div>'}` +
-      `<div class="blk"><h4>업무 · 기한 오늘까지 미완료 ${tk.length}건</h4></div>${tk.length ? tk.slice(0, 20).map(r => `<div class="row"><span class="t mono">${esc(r[4].slice(5))}</span><span class="x">${esc(r[3])}</span>${r[4] < today ? '<span class="tag" style="color:#B4483C;border-color:#B4483C">지남</span>' : ''}</div>`).join('') : '<div class="empty">밀린 업무가 없어요.</div>'}` +
-      (td.length ? `<div class="blk"><h4>수첩 할일 ${td.length}건</h4></div>${td.map(r => `<div class="row"><span class="t mono">${esc((r[2] || '').slice(5))}</span><span class="x">${esc(r[1])}</span></div>`).join('')}` : '') + '<div style="height:10px"></div>';
-  } catch (e) { $('body').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+async function callClaude(body) {
+  const r = await fetch(CFG.workerUrl, { method: 'POST', headers: { Authorization: 'Bearer ' + token.v, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 401 || r.status === 403) throw { message: '비서 서버가 이 계정을 허락하지 않았어요. 구글 연결을 다시 해 주세요' };
+  if (r.status === 429) throw { code: 'rate_limited' };
+  if (r.status === 402 || r.status === 400) { const t = await r.text(); throw { message: /credit/i.test(t) ? 'Claude 크레딧이 부족해요. Console에서 충전해 주세요' : '비서 요청 오류: ' + t.slice(0, 120) }; }
+  if (!r.ok) throw { message: '비서 서버 오류 ' + r.status };
+  return r.json();
 }
-/* 머그컵: 카페인 */
-function showMug() {
-  if (!valid()) return needLogin();
-  const c = D.caf || { 식단: 0, 운동: 0, 기록: 0 }, tot = c.식단 + c.운동 + c.기록, pct = Math.min(100, Math.round(tot / 400 * 100));
-  sheet(true, { color: '#8A6C4E', kick: '머그컵', title: `오늘 카페인 ${tot}mg`,
-    body: `<div style="padding:16px 14px;display:flex;gap:18px;align-items:center">
-      <svg width="86" height="96" viewBox="0 0 86 96" aria-hidden="true"><rect x="8" y="14" width="58" height="76" fill="#fff" stroke="#34302B" stroke-width="2"/><rect x="10" y="${16 + 72 * (1 - pct / 100)}" width="54" height="${72 * pct / 100}" fill="${tot >= 400 ? '#B4483C' : '#8A6C4E'}"/><path d="M66 30h8a8 8 0 010 16h-8" fill="none" stroke="#34302B" stroke-width="2"/></svg>
-      <div style="font-size:13px;line-height:1.7"><b style="font-size:22px">${pct}%</b> <span style="color:var(--mute)">/ 하루 400mg 기준</span><br>식단 ${c.식단}mg · 운동 전 ${c.운동}mg · 기록 ${c.기록}mg</div></div>
-      ${(D.cafItems || []).map(([n, m]) => `<div class="row"><span class="x">${esc(n)}</span><span class="mono" style="font-size:12px">${m}mg</span></div>`).join('')}
-      <div class="note">400mg는 성인 하루 권장 상한으로 흔히 쓰는 기준이에요. 카페인이 든 음료는 내용 입력에 적어 두면 비서가 식단에 넣어요.</div>` });
-}
-/* 화분: 연속 기록 */
-function showPlant() {
-  if (!valid()) return needLogin();
-  const n = D.streak ? D.streak.n : 0, lv = n >= 30 ? 5 : n >= 14 ? 4 : n >= 7 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0;
-  const leaves = [[0, 0], [1, 2], [2, 4], [3, 6], [4, 8], [5, 10]][lv][1];
-  let svg = `<svg width="110" height="130" viewBox="0 0 110 130" aria-hidden="true"><path d="M30 92h50l-6 34H36z" fill="#E9E7E3" stroke="#34302B" stroke-width="2"/><path d="M55 92V${92 - lv * 13 - 6}" stroke="#4F6B45" stroke-width="3"/>`;
-  for (let i = 0; i < leaves; i++) { const y = 86 - i * 6.5, s = i % 2 ? 1 : -1; svg += `<ellipse cx="${55 + s * 12}" cy="${y}" rx="11" ry="5" transform="rotate(${s * -25} ${55 + s * 12} ${y})" fill="${lv >= 4 ? '#4F6B45' : '#75836A'}"/>`; }
-  if (lv === 5) svg += '<circle cx="55" cy="20" r="7" fill="#C9762F"/>';
-  svg += '</svg>';
-  const next = [1, 3, 7, 14, 30].find(t => t > n);
-  sheet(true, { color: '#4F6B45', kick: '화분', title: `연속 기록 ${n}일째`,
-    body: `<div style="padding:16px 14px;display:flex;gap:16px;align-items:center">${svg}<div style="font-size:13px;line-height:1.7">${n ? `${n}일 동안 하루도 빠지지 않고 기록했어요.` : '아직 연속 기록이 없어요.'}<br>${D.streak && !D.streak.today ? '<b>오늘 기록하면 이어져요.</b><br>' : ''}${next ? `${next}일이 되면 한 단계 자라요.` : '꽃이 피었어요!'}</div></div>
-      <div class="note">식단·운동·수면·컨디션 기록이나 수첩 메모가 하나라도 있으면 기록한 날로 쳐요.</div>` });
-}
-/* 코르크보드: 대기 메모 */
-function showCork() {
-  if (!valid()) return needLogin();
-  const wait = D.memo.filter(m => m.st === '대기').reverse();
-  const colors = ['#FFF4B8', '#DFF0D8', '#FDE2D9', '#DDE8F7'];
-  sheet(true, { color: '#B99A78', kick: '코르크보드', title: `보내기 전 메모 ${wait.length}건`,
-    body: wait.length ? `<div class="cork">${wait.map((m, i) => `<button class="post" data-act="note" style="background:${colors[i % 4]}">${esc(m.text)}<small>${esc(m.at.slice(5, 16).replace('T', ' '))}${m.cat ? ' · ' + esc(m.cat) : ''}</small></button>`).join('')}</div>` : '<div class="empty">붙어 있는 메모가 없어요.</div>',
-    foot: `<button class="b2" data-act="note">메모 더 적기</button>${wait.length ? '<button class="b1" data-call="send" style="background:var(--sage)">정리 비서 부르기</button>' : ''}` });
-}
-
-/* 내용 입력 */
-const CATS = ['자동', '식사', '지출', '수면', '컨디션', '할일', '만남'];
-let cat = '자동';
-function showNote() {
-  if (!valid()) return needLogin();
-  cat = '자동';
-  const d = new Date(), today = ymd(d);
-  const list = D.memo.filter(m => m.at.startsWith(today)).reverse();
-  sheet(true, { color: '#72543D', kick: '수첩 · 토큰 0', title: '내용 입력',
-    body: `<div style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line2)">
-      <textarea id="memo" rows="2" aria-label="한 줄 메모" placeholder="예) 저녁 제육볶음, 카페 4,500원 개인통" style="height:62px"></textarea>
-      <div class="chips" id="cats">${CATS.map(c => `<button class="chip${c === cat ? ' on' : ''}" data-cat="${c}">${c}</button>`).join('')}</div>
-      <button class="b1" data-act="save" style="flex:none">수첩에 적기</button></div>
-      <div class="note">오늘 적은 메모 ${list.length}건</div>${list.map(m => `<div class="row"><span class="t mono">${esc(m.at.slice(11, 16))}</span><span class="x">${esc(m.text)}</span><span class="tag">${esc(m.st === '대기' ? (m.cat || '대기') : m.st)}</span></div>`).join('')}` });
-}
-async function saveMemo() {
-  const t = ($('memo').value || '').trim(); if (!t) return $('memo').focus();
-  try {
-    const d = new Date();
-    await append(SH.note, '메모!A1', [[crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), iso(d), t, cat === '자동' ? '' : cat, '대기', '', '']]);
-    toast('수첩에 적었어요'); await loadAll(); showNote();
-  } catch (e) { toast(e.message); }
-}
-
-/* ---------- 문: 비서 부르기 · 친밀도 ---------- */
-const MATES = {
-  send: { name: '정리 비서', role: '메모를 분류해 각 앱으로 보내요', color: '#5E6B54', img: ['organize-0', 'organize-1', 'organize-7'] },
-  brief: { name: '브리핑 비서', role: '리뷰·내일 준비·질문 답변', color: '#8A6C4E', img: ['briefing-0', 'briefing-1', 'briefing-2'] },
-  search: { name: '검색 비서', role: '앱 안의 기록을 찾아요', color: '#34302B', img: ['search-0', 'search-4', 'search-5'] }
+const SAMPLE = {
+  async json(input, opt = {}) {
+    const messages = typeof input === 'string' ? [{ role: 'user', content: input }] : input.map(m => ({ role: m.role, content: m.content }));
+    const tools = (opt.tools || []).map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
+    const exec = Object.fromEntries((opt.tools || []).map(t => [t.name, t.execute]));
+    for (let round = 0; round < 8; round++) {
+      const res = await callClaude({ system: '너는 개인 비서 앱의 비서야. 요청한 JSON 하나만 답해. 설명이나 코드블록은 쓰지 마.', messages, tools: tools.length ? tools : undefined, max_tokens: 4000 });
+      const content = res.content || [];
+      if (res.stop_reason === 'tool_use') {
+        messages.push({ role: 'assistant', content });
+        const results = [];
+        for (const c of content.filter(c => c.type === 'tool_use')) {
+          try { const out = await exec[c.name](c.input || {}); results.push({ type: 'tool_result', tool_use_id: c.id, content: JSON.stringify(out).slice(0, 120000) }); }
+          catch (e) { results.push({ type: 'tool_result', tool_use_id: c.id, content: String(e.message || e), is_error: true }); }
+        }
+        messages.push({ role: 'user', content: results });
+        continue;
+      }
+      return parseJson(content.filter(c => c.type === 'text').map(c => c.text).join(''));
+    }
+    throw { message: '찾는 데 너무 오래 걸렸어요. 질문을 좁혀 주세요' };
+  }
 };
-const LV = [0, 3, 10, 25, 50];
-const LINES = {
-  send: ['안녕하세요, 정리 비서예요.', '오늘도 깔끔하게 정리해 볼까요?', '메모가 많을수록 신나요!', '말 안 해도 어디로 보낼지 알 것 같아요.', '저 없으면 수첩이 넘칠걸요?'],
-  brief: ['안녕하세요, 브리핑 비서예요.', '오늘 하루 어떠셨어요?', '기록이 쌓이니 보이는 게 많아요.', '이번 주 컨디션, 제가 다 보고 있어요.', '최고의 파트너가 된 것 같아요!'],
-  search: ['안녕하세요, 검색 비서예요.', '찾을 게 있으면 말만 하세요.', '기록실 지도가 머릿속에 있어요.', '어디 있는지 대충 들어도 찾아요.', '기록실은 이제 우리 집 같아요.']
-};
-const calls = () => store.get('hubMates', { send: 0, brief: 0, search: 0 });
-const level = n => LV.filter(t => n >= t).length;
-function showDoor() {
-  const c = calls();
-  sheet(true, { color: '#72543D', kick: '문', title: '누구를 부를까요?',
-    body: Object.entries(MATES).map(([k, m]) => { const n = c[k] || 0, lv = level(n), nx = LV[lv]; const p = nx ? Math.round((n - LV[lv - 1]) / (nx - LV[lv - 1]) * 100) : 100;
-      return `<div class="mate"><div class="ph"><img src="img/${m.img[lv >= 3 ? 2 : 0]}.png" alt=""></div><div class="x"><b>${m.name}</b> <span class="mono" style="font-size:11px;color:${m.color}">Lv.${lv}</span><small>${m.role}</small><small>"${esc(LINES[k][lv - 1])}"</small><div class="bar"><i style="width:${p}%;background:${m.color}"></i></div><small>${nx ? `다음 레벨까지 ${nx - n}번` : '최고 레벨'}</small></div><button class="go" data-call="${k}" style="background:${m.color}">부르기</button></div>`; }).join('') +
-      '<div class="note">부르면 문 앞에서 인사한 뒤 Claude 화면으로 넘어가요. 친밀도는 이 폰에만 저장돼요.</div>' });
+async function getSample() {
+  if (!CFG.workerUrl || CFG.workerUrl.includes('YOUR')) throw { message: 'config.js에 비서 서버(workerUrl) 주소를 넣어 주세요' };
+  if (!valid()) throw { code: 'login', message: '구글 연결이 필요해요' };
+  return SAMPLE;
 }
-function callMate(k) {
-  const m = MATES[k]; if (!m) return;
-  const c = calls(), before = level(c[k] || 0); c[k] = (c[k] || 0) + 1; store.set('hubMates', c); const lv = level(c[k]);
-  sheet(false); door = true;
-  $('bg').src = `img/${timeKey()}-open.jpg`; $('bg').style.filter = 'brightness(.85)';
-  const sec = $('sec'); sec.src = `img/${m.img[lv >= 3 ? 2 : 1]}.png`; sec.style.transform = 'scaleX(-1)'; sec.style.opacity = 1;
-  $('bWho').textContent = m.name; $('bWho').style.color = m.color; $('bubble').style.borderLeftColor = m.color;
-  $('bText').textContent = lv > before ? `친밀도 Lv.${lv}! ${LINES[k][lv - 1]}` : LINES[k][lv - 1]; $('bubble').style.display = 'block';
-  setTimeout(() => {
-    const w = window.open((C.artifactUrl || '') + '#' + k, '_blank', 'noopener');
-    if (!w) location.href = (C.artifactUrl || '') + '#' + k;
-  }, 1300);
-  setTimeout(() => { sec.style.opacity = 0; $('bubble').style.display = 'none'; door = false; $('bg').style.filter = ''; tick(); }, 2600);
+async function rows(id, range) { const p = await gs('get_values', { spreadsheetId: id, range }); return p.values || []; }
+const colL = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; };
+const NEVER = ['연락처', '이메일', '주소'];
+async function cols(id, sheet, names) {
+  const q = `'${sheet}'!`;
+  const head = (await rows(id, q + 'A1:AZ1'))[0] || [];
+  const idx = names.map(n => head.indexOf(n)).filter(i => i >= 0 && !NEVER.includes(head[i])).sort((a, b) => a - b);
+  if (!idx.length) return [];
+  const runs = []; for (const i of idx) { const last = runs[runs.length - 1]; if (last && last[1] === i - 1) last[1] = i; else runs.push([i, i]); }
+  const parts = await Promise.all(runs.map(([a, b]) => rows(id, q + colL(a) + '2:' + colL(b))));
+  const n = Math.max(0, ...parts.map(p => p.length));
+  const out = [];
+  for (let r = 0; r < n; r++) { const o = {}; runs.forEach(([a, b], k) => { for (let c = a; c <= b; c++) o[head[c]] = clean((parts[k][r] || [])[c - a] ?? ''); }); out.push(o); }
+  return out;
 }
+async function append(id, range, values) { if (values.length) await gs('append_values', { spreadsheetId: id, range, values }); }
+async function setVals(id, range, values) { await gs('update_values', { spreadsheetId: id, range, values }); }
+function errText(e) { if (!e) return '알 수 없는 오류'; if (e.code === 'no_mcp') return e.message; if (e.code === 'not_granted') return '권한이 없어요. 연결을 허용해 주세요'; if (e.code === 'rate_limited') return '요청이 많아요. 잠시 뒤에 다시 해 주세요'; return e.message || String(e); }
+function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3500); }
 
-/* ---------- 메뉴 ---------- */
+/* ---------- static UI ---------- */
 const MENU = [
   ['note', '내용 입력', '토큰 0', '#72543D', 'M3 5h7a2 2 0 012 2v12a2 2 0 00-2-2H3zM21 5h-7a2 2 0 00-2 2v12a2 2 0 012-2h7z'],
   ['send', '앱 전송', '정리 비서', '#5E6B54', 'M21 3L3 10l7 3 3 7zM10 13l11-10'],
   ['brief', '브리핑', '브리핑 비서', '#8A6C4E', 'M3 4h18v12H3zM12 16v4M8 20h8M7 12V9M11 12V7M15 12v-2'],
   ['search', '찾기', '검색 비서', '#34302B', 'M10.5 4a6.5 6.5 0 110 13 6.5 6.5 0 010-13zM15.5 15.5L21 21']
 ];
-$('btns').innerHTML = MENU.map(m => `<button class="mb" ${m[0] === 'note' ? 'data-act="note"' : `data-call="${m[0]}"`} style="border-top-color:${m[3]}"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="${m[3]}" stroke-width="1.6" aria-hidden="true"><path d="${m[4]}"/></svg><b>${m[1]}</b><small>${m[2]}</small></button>`).join('');
+$('btns').innerHTML = MENU.map(m => `<button class="mb" data-go="${m[0]}" style="border-top-color:${m[3]}"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="${m[3]}" stroke-width="1.6" aria-hidden="true"><path d="${m[4]}"/></svg><b>${m[1]}</b><small>${m[2]}</small></button>`).join('');
 
+function fit() { const s = Math.min(innerWidth / 390, innerHeight / 844); $('stage').style.transform = `scale(${s})`; $('wrap').style.width = 390 * s + 'px'; $('wrap').style.height = 844 * s + 'px'; }
+addEventListener('resize', fit); fit();
+
+function tick() {
+  const d = new Date(); $('clock').textContent = hm(d);
+  const tk = timeKey();
+  $('greet').innerHTML = `<b>${hm(d)}</b> · ${tk === 'morning' ? '좋은 아침이에요' : tk === 'day' ? '오늘도 화이팅이에요' : '오늘 하루 수고하셨어요'}`;
+  if (S.mode === 'idle') { $('bg').src = BG[tk]; $('fg').src = BG[tk]; }
+}
+setInterval(tick, 30000); tick();
+
+/* ---------- scene render ---------- */
+function render() {
+  const active = S.mode !== 'idle';
+  const who = WHO[S.mode];
+  const tk = timeKey();
+  const atDoor = !active || S.phase === 'enter' || S.phase === 'swap';
+  const bgSrc = active && atDoor && who ? DOOR[tk] : BG[tk];
+  if ($('bg').getAttribute('src') !== bgSrc) { $('bg').src = bgSrc; $('fg').src = bgSrc; }
+  const dim = active ? 'brightness(.7)' : 'none';
+  $('bg').style.filter = dim; $('fg').style.filter = dim;
+  $('hots').style.display = S.mode === 'idle' ? '' : 'none';
+  if (active) ['oPlant', 'oMug', 'oNotes', 'oScreen'].forEach(i => $(i).style.filter = 'brightness(.7)'); else { $('oScreen').style.filter = ''; propTone(); }
+  const sec = $('sec');
+  if (who) {
+    let pose = S.pose, say = S.say;
+    if (S.tap >= 0) { pose = TAPS[who[2]][S.tap][0]; say = TAPS[who[2]][S.tap][1]; }
+    const flip = who[2] !== 'b' || pose === 1;
+    sec.src = IMG[who[2]][pose];
+    Object.assign(sec.style, atDoor ? { left: '237px', top: '142px', height: '196px' } : { left: '34px', top: '150px', height: '470px' });
+    sec.style.transform = flip ? 'scaleX(-1)' : 'none';
+    sec.style.opacity = S.phase === 'swap' ? 0 : 1;
+    $('shadow').style.opacity = S.phase === 'enter' ? 1 : 0;
+    $('tap').style.display = atDoor ? 'none' : 'block';
+    $('bubble').style.display = say ? 'block' : 'none';
+    $('bubble').style.borderLeftColor = who[1];
+    $('bWho').textContent = who[0]; $('bWho').style.color = who[1];
+    $('bText').textContent = say;
+  } else {
+    sec.style.opacity = 0; $('shadow').style.opacity = 0; $('tap').style.display = 'none'; $('bubble').style.display = 'none';
+  }
+}
+function setSheet(on, o = {}) {
+  const sh = $('sheet');
+  sh.classList.toggle('on', on);
+  if (!on) return;
+  sh.classList.toggle('tall', !!o.tall);
+  sh.style.borderTopColor = o.color || '#8A6C4E';
+  $('kick').textContent = o.kick || ''; $('title').textContent = o.title || '';
+  $('pager').textContent = o.pager || '';
+  $('body').innerHTML = o.body || ''; $('foot').innerHTML = o.foot || '';
+  $('body').scrollTop = 0;
+}
+function say(pose, text) { S.pose = pose; S.say = text; S.tap = -1; render(); }
+
+function open(mode) {
+  clearT();
+  S = { ...S, mode, phase: 'enter', tap: -1, pose: mode === 'search' ? 0 : 1, say: mode === 'note' ? '' : greetMate(mode) };
+  setSheet(false);
+  if (mode === 'note') { S.phase = 'main'; render(); showNote(); return; }
+  render();
+  later(1100, () => { S.phase = 'swap'; render(); });
+  later(1400, () => { S.phase = 'approach'; S.pose = 0; S.say = ''; render(); });
+  later(1700, () => { if (mode === 'send') startSend(); else if (mode === 'brief') startBrief(); else startSearch(); });
+}
+function closeAll() { clearT(); S.mode = 'idle'; S.phase = ''; setSheet(false); render(); loadStats(); }
+
+/* ---------- stats ---------- */
+async function loadStats() {
+  if (!valid()) return;
+  loadProps();
+  try {
+    const [memo, upd] = await Promise.all([rows(SHEET.note, '메모!A2:G'), rows(SHEET.note, '업데이트대기!A2:D')]);
+    purgeSent(memo);
+    const u = upd.filter(r => r[3] !== '완료'); $('bellDot').style.display = u.length ? 'block' : 'none';
+  } catch (e) { toast('수첩을 불러오지 못했어요: ' + errText(e)); }
+}
+
+let purged = false;
+async function purgeSent(memo) {
+  if (purged) return; purged = true;
+  const limit = Date.now() - 24 * 3600 * 1000;
+  const old = memo.map((r, i) => ({ i: i + 1, r })).filter(x => x.r[4] === '전송됨' && x.r[6] && Date.parse(x.r[6]) < limit).map(x => x.i).sort((a, b) => b - a);
+  if (!old.length) return;
+  try {
+    await gs('update_spreadsheet', { spreadsheetId: SHEET.note, requests: old.map(i => ({ deleteDimension: { range: { sheetId: 0, dimension: 'ROWS', startIndex: i, endIndex: i + 1 } } })) });
+  } catch (e) { purged = false; }
+}
+
+/* ---------- 내용 입력 ---------- */
+const CATS = ['자동', '식사', '지출', '수면', '컨디션', '할일', '만남'];
+async function showNote() {
+  S.cat = '자동';
+  setSheet(true, {
+    tall: true, color: '#72543D', kick: '수첩 · 토큰 0', title: '내용 입력',
+    body: `<div style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line2)">
+      <label for="memo" style="font-size:11px;font-weight:700;color:var(--walnut)">한 줄 메모 · 비서는 부르지 않아요</label>
+      <textarea id="memo" rows="2" placeholder="예) 저녁 제육볶음, 카페 4,500원 개인통" style="height:62px;resize:none"></textarea>
+      <div class="chips" id="cats">${CATS.map(c => `<button class="chip${c === '자동' ? ' on' : ''}" data-cat="${c}">${c}</button>`).join('')}</div>
+      <button class="b1" id="saveMemo" style="flex:none">수첩에 적기</button></div>
+      <div id="memoList"><div class="empty"><span class="spin"></span>오늘 메모를 불러오는 중…</div></div>`,
+    foot: ''
+  });
+  loadMemoList();
+}
+async function loadMemoList() {
+  try {
+    const all = await rows(SHEET.note, '메모!A2:G');
+    const today = ymd(new Date());
+    const list = all.filter(r => (r[1] || '').startsWith(today)).reverse();
+    $('memoList').innerHTML = `<div class="note">오늘 적은 메모 ${list.length}건</div>` + (list.length ? list.map(r =>
+      `<div class="row"><span class="t mono">${esc((r[1] || '').slice(11, 16))}</span><span class="x">${esc(r[2])}</span><span class="tag">${esc(r[4] === '대기' ? (r[3] || '대기') : r[4])}</span></div>`).join('') : '<div class="empty">아직 오늘 적은 메모가 없어요.</div>');
+  } catch (e) { $('memoList').innerHTML = `<div class="empty">메모를 불러오지 못했어요. ${esc(errText(e))}</div>`; }
+}
+async function saveMemo() {
+  const t = $('memo').value.trim(); if (!t) { $('memo').focus(); return; }
+  const btn = $('saveMemo'); btn.disabled = true; btn.textContent = '적는 중…';
+  try {
+    const d = new Date();
+    await append(SHEET.note, '메모!A1', [[(crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), iso(d), t, S.cat === '자동' ? '' : S.cat, '대기', '', '']]);
+    $('memo').value = ''; toast('수첩에 적었어요'); loadMemoList(); loadStats();
+  } catch (e) { toast('적지 못했어요: ' + errText(e)); }
+  btn.disabled = false; btn.textContent = '수첩에 적기';
+}
+
+/* ---------- 앱 전송 ---------- */
+const SLEEP_STATES = ['금방 잠듦', '잠들기 어려움', '자주 깸', '깼다 다시 잠', '꿈 많음', '너무 일찍 깸', '개운함'];
+const COND_KINDS = ['음주', '카페인', '통증', '컨디션', '세션RPE', '메모'];
+const TYPE = {
+  meal: ['식사', '라잇웨잇 식단', '#5E6B54'], sleep: ['수면', '라잇웨잇 수면', '#5E6B54'], cond: ['컨디션', '라잇웨잇 컨디션 기록', '#5E6B54'], todo: ['할일', '수첩 · 할일', '#5E6B54'],
+  expense: ['지출', '가계부 대기함', '#9A4B1E'], people: ['만남', 'PEOPLEs 수신함', '#5E6B54'], other: ['기타', '보관만', '#6A5F52']
+};
+async function startSend() {
+  S.phase = 'work'; say(8, '수첩을 확인하는 중이에요…');
+  try {
+    const all = await rows(SHEET.note, '메모!A2:G');
+    const memos = all.map((r, i) => ({ row: i + 2, id: r[0], at: r[1], text: r[2], cat: r[3], st: r[4] })).filter(m => m.st === '대기' && m.text);
+    S.memos = memos;
+    if (!memos.length) { S.phase = 'main'; say(4, '보낼 메모가 없어요. 먼저 수첩에 적어 주세요.'); setSheet(true, { color: '#5E6B54', kick: '정리 비서', title: '보낼 메모 없음', body: '<div class="empty">수첩의 대기 메모가 0건이에요.</div>', foot: '<button class="b1" data-act="close">확인</button>' }); return; }
+    say(5, `메모 ${memos.length}건을 분류하는 중이에요…`);
+    try { S.names = (await cols(SHEET.ppl, '인물', ['이름', '영어이름'])).filter(p => p['이름']).map(p => p['이름'] + (p['영어이름'] ? '/' + p['영어이름'] : '')).join(', ').slice(0, 3000); } catch (e) { S.names = ''; }
+    const sample = await getSample();
+    if (!sample) throw { message: '이 화면에서는 Claude를 부를 수 없어요' };
+    const today = ymd(new Date());
+    const prompt = `너는 개인 비서 앱의 '정리 비서'야. 사용자가 하루 동안 적은 한 줄 메모를 분류해서 각 앱에 넣을 행으로 바꿔.
+오늘 날짜: ${today} (한국 시간). 메모 시각을 보고 날짜와 끼니를 정해.
+분류(type): meal(먹은 음식·음료), sleep(잠), cond(음주·카페인·통증·컨디션·운동 강도 소감·기타 몸 상태), todo(할 일·챙길 것), expense(돈을 쓴 내역), people(사람을 만난 일·약속·연락·소식), other(그 외).
+사용자가 정한 분류가 있으면 따르되 명백히 틀리면 고쳐. 날짜는 모두 YYYY-MM-DD.
+JSON만 답해: {"items":[{"memoId":"","type":"","summary":"한 줄 요약","rows":[...]}]}
+rows 형식:
+- meal: [{"날짜":"","끼니":"아침|점심|저녁|간식","음식":"","양":"","칼로리":숫자,"탄수g":숫자,"단백질g":숫자,"지방g":숫자,"메모":"추정값. 기준 설명","카페인mg":숫자 또는 ""}] 음식마다 한 행, 영양값은 일반적인 1인분 기준 추정. 커피·에너지음료·녹차·콜라 등 카페인이 든 음료는 카페인mg에 일반적인 함량 추정치(숫자만)를 꼭 넣고, 디카페인·제로카페인은 0, 카페인 없는 음식은 "".
+- sleep: [{"날짜":"기상한 날","취침":"HH:MM","기상":"HH:MM","수면시간":숫자 또는 "","상태":"","만족도":숫자 또는 "","메모":""}]
+  날짜는 깬 날(전날 밤에 자서 오늘 깼으면 오늘). 수면시간은 시간 단위 소수 1자리(7시간 30분=7.5), 확실하지 않으면 ""(앱이 계산). 상태는 다음 중 해당하는 것만 쉼표로: ${SLEEP_STATES.join(', ')}. 목록에 없는 표현은 메모에. 만족도는 메모에 드러날 때만 1~5 정수, 아니면 "".
+- cond: [{"날짜":"","시각":"HH:MM 또는 \"\"","종류":"${COND_KINDS.join('|')}","내용":"","양":"","메모":""}]
+  음주: 내용=술 종류, 양=자유(예 1.5병, 500cc×3). 카페인: 내용=음료명, 양=mg 숫자만(일반적인 함량으로 추정, 메모에 추정 표시). 통증: 내용=부위·동작, 양=1~10. 컨디션: 내용=짧은 설명, 양=1~5. 세션RPE: 내용=운동 이름, 양=1~10. 메모: 그 외.
+  카페인 음료를 meal(식단)로도 넣으면 cond에는 넣지 마(중복 합산 방지). 커피·에너지음료는 meal로만 넣어. 운동 전 보충제는 넣지 마. 시각은 메모에 있을 때만.
+- todo: [{"내용":"","기한":"YYYY-MM-DD 또는 빈 문자열"}]
+- expense: [{"날짜":"","금액":숫자,"적요":"","추천분류":"대분류 > 소분류","추천계좌":"메모에 있으면, 없으면 빈 문자열"}]
+- people: [{"날짜":"YYYY-MM-DD 또는 \"\"","제목":"짧은 제목","유형":"식사/술자리|모임/행사|업무 미팅|경조사|기타","참석자":["이름"],"장소":"","요약":"[이름] 내용 / [이름] 내용","다음에":"항목1 / 항목2","한줄":"누구와 무엇을 했는지 한 줄"}]
+  문어체로 정리. 원문에 없는 내용은 지어내지 말고 모르는 항목은 "". 참석자는 아래 '등록된 사람' 목록의 이름·영어이름과 맞으면 그 이름(이름 칸 값)으로, 없으면 메모에 적힌 그대로(추측으로 풀네임 만들지 말 것). 사용자 본인은 참석자에 넣지 마.
+- other: []
+메모 하나에 여러 종류가 섞이면 같은 memoId로 item을 여러 개 만들어.
+등록된 사람(이름/영어이름): ${S.names || '(없음)'}
+메모:
+${memos.map(m => JSON.stringify({ memoId: m.id, 시각: m.at, 분류: m.cat || '', 내용: m.text })).join('\n')}`;
+    const res = await sample.json(prompt, { modelTier: 'default' });
+    const items = (res && Array.isArray(res.items) ? res.items : []).filter(it => TYPE[it.type] && memos.some(m => m.id === it.memoId));
+    S.items = items.map(it => ({ ...it, on: it.type !== 'other', rows: Array.isArray(it.rows) ? it.rows : [] }));
+    S.phase = 'main'; say(2, '앱별로 나눴어요. 확인하고 보내 주세요.');
+    drawSend();
+  } catch (e) { S.phase = 'main'; say(4, '분류하다가 문제가 생겼어요.'); setSheet(true, { color: '#5E6B54', kick: '정리 비서', title: '분류 실패', body: `<div class="empty">${esc(errText(e))}</div>`, foot: '<button class="b2" data-act="close">닫기</button><button class="b1" data-act="retrySend">다시 시도</button>' }); }
+}
+function drawSend() {
+  const n = S.items.filter(i => i.on).length;
+  const detail = it => {
+    if (it.type === 'meal') return it.rows.map(r => `${r['끼니'] || ''} ${r['음식'] || ''} ${r['칼로리'] ? '· ' + r['칼로리'] + 'kcal' : ''}`).join(' / ');
+    if (it.type === 'expense') return it.rows.map(r => `${Number(r['금액'] || 0).toLocaleString()}원 · ${r['적요'] || ''} · ${r['추천분류'] || ''}`).join(' / ');
+    return it.summary || '';
+  };
+  setSheet(true, {
+    color: '#5E6B54', kick: '정리 비서', title: `분류 결과 · ${S.items.length}건`,
+    body: S.items.map((it, i) => `<div class="row"><button class="chk${it.on ? '' : ' off'}" data-tog="${i}" aria-label="${esc(TYPE[it.type][0])} 보내기 선택"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></button>
+      <span class="x"><b style="font-size:13px">${esc(TYPE[it.type][0])}</b> ${esc(it.summary || '')}<small>${esc(detail(it))}</small></span>
+      <span class="tag" style="color:${TYPE[it.type][2]};border-color:${TYPE[it.type][2]}">${esc(TYPE[it.type][1])}</span></div>`).join('') +
+      '<div class="note">식사·수면·컨디션은 라잇웨잇으로, 만남은 PEOPLEs 수신함으로, 지출은 가계부 대기함(확정은 가계부 앱에서)으로, 나머지는 수첩 시트로 들어가요. 영양값은 추정값이에요.</div>',
+    foot: `<button class="b2" data-act="close">취소</button><button class="b1" data-act="sendNow" style="background:var(--sage)">선택한 ${n}건 보내기</button>`
+  });
+}
+async function sendNow() {
+  const pick = S.items.filter(i => i.on);
+  if (!pick.length) { toast('보낼 항목을 골라 주세요'); return; }
+  say(5, '보내는 중이에요…'); $('foot').innerHTML = '<div class="note"><span class="spin"></span>시트에 적는 중…</div>';
+  const today = ymd(new Date()); const now = iso(new Date());
+  const g = { meal: [], sleep: [], cond: [], todo: [], expense: [], people: [] };
+  const hhmm = v => /^\d{1,2}:\d{2}$/.test(String(v || '').trim()) ? String(v).trim().padStart(5, '0') : '';
+  const int = (v, lo, hi) => { const n = parseInt(v, 10); return n >= lo && n <= hi ? n : ''; };
+  const dest = {};
+  for (const it of pick) {
+    const add = (k, label) => { (dest[it.memoId] = dest[it.memoId] || new Set()).add(label); };
+    for (const r of it.rows) {
+      if (it.type === 'meal') { const cf = parseInt(String(r['카페인mg'] ?? '').replace(/[^\d]/g, ''), 10); g.meal.push([r['날짜'] || today, r['끼니'] || '', r['음식'] || '', r['양'] || '', r['칼로리'] ?? '', r['탄수g'] ?? '', r['단백질g'] ?? '', r['지방g'] ?? '', r['메모'] || '추정값', Number.isFinite(cf) ? cf : '']); }
+      if (it.type === 'sleep') {
+        const st = String(r['상태'] || '').split(',').map(s => s.trim()).filter(Boolean);
+        const okSt = st.filter(s => SLEEP_STATES.includes(s)), extra = st.filter(s => !SLEEP_STATES.includes(s));
+        const h = parseFloat(r['수면시간']);
+        g.sleep.push([r['날짜'] || today, hhmm(r['취침']), hhmm(r['기상']), h > 0 && h < 24 ? Math.round(h * 10) / 10 : '', okSt.join(', '), int(r['만족도'], 1, 5), [r['메모'] || '', extra.join(', ')].filter(Boolean).join(' · '), '']);
+      }
+      if (it.type === 'cond') {
+        const kind = COND_KINDS.includes(r['종류']) ? r['종류'] : '메모';
+        let amt = r['양'] ?? '';
+        if (kind === '카페인') amt = parseInt(String(amt).replace(/[^\d]/g, ''), 10) || '';
+        if (kind === '통증' || kind === '세션RPE') amt = int(amt, 1, 10);
+        if (kind === '컨디션') amt = int(amt, 1, 5);
+        g.cond.push([r['날짜'] || today, hhmm(r['시각']), kind, r['내용'] || '', amt, r['메모'] || '', '']);
+      }
+      if (it.type === 'todo') g.todo.push([today, r['내용'] || '', r['기한'] || '', '대기', it.memoId]);
+      if (it.type === 'expense') g.expense.push([today, r['날짜'] || today, Number(r['금액']) || r['금액'] || '', r['적요'] || '', r['추천분류'] || '', r['추천계좌'] || '', '대기', it.memoId]);
+      if (it.type === 'people') {
+        const m = S.memos.find(x => x.id === it.memoId);
+        const att = Array.isArray(r['참석자']) ? r['참석자'].join(', ') : String(r['참석자'] || '');
+        const typ = ['식사/술자리', '모임/행사', '업무 미팅', '경조사', '기타'].includes(r['유형']) ? r['유형'] : '';
+        const lines = [['날짜', /^\d{4}-\d{2}-\d{2}$/.test(r['날짜'] || '') ? r['날짜'] : ''], ['제목', r['제목']], ['유형', typ], ['참석자', att], ['장소', r['장소']], ['요약', r['요약']], ['다음에', r['다음에']]]
+          .filter(([, v]) => String(v || '').trim()).map(([k, v]) => k + ': ' + String(v).replace(/\s*\n\s*/g, ' ').trim()).join('\n');
+        g.people.push([now, lines || (m && m.text) || '', '대기', 'Nagatn Hub에서 보냄' + (r['한줄'] ? ' · ' + r['한줄'] : '')]);
+      }
+    }
+    add(it.type, TYPE[it.type][1]);
+  }
+  try {
+    await append(SHEET.gym, '식단!A1', g.meal);
+    await append(SHEET.gym, '수면!A1', g.sleep);
+    await append(SHEET.gym, "'컨디션 기록'!A1", g.cond);
+    await append(SHEET.note, '할일!A1', g.todo);
+    await append(SHEET.note, '가계부대기!A1', g.expense);
+    await append(SHEET.ppl, '수신함!A1', g.people);
+    for (const m of S.memos) {
+      if (!dest[m.id]) continue;
+      await setVals(SHEET.note, `메모!E${m.row}:G${m.row}`, [['전송됨', [...dest[m.id]].join(', '), now]]);
+    }
+    S.phase = 'done'; say(7, `보냈어요! ${g.expense.length ? '지출은 가계부 대기함에 있어요.' : '수고 많으셨어요.'}`);
+    setSheet(true, { color: '#5E6B54', kick: '정리 비서', title: '전송 완료',
+      body: `<div class="blk"><p>식단 ${g.meal.length} · 수면 ${g.sleep.length} · 컨디션 ${g.cond.length} · 할일 ${g.todo.length} · 가계부 대기 ${g.expense.length} · 만남 ${g.people.length}행을 적었어요.</p></div><div class="note">고르지 않은 메모는 수첩에 대기로 남아 있어요.</div>`,
+      foot: '<button class="b1" data-act="close" style="background:var(--char)">확인</button>' });
+  } catch (e) { say(4, '보내다가 문제가 생겼어요.'); toast('전송 실패: ' + errText(e)); drawSend(); }
+}
+
+/* ---------- 브리핑 ---------- */
+const MOOD = { praise: 2, explain: 4, worry: 6, neutral: 0 };
+const TOPICS = ['운동', '식사', '수면·컨디션', '지출', '업무·일정', '만남', '앱 업데이트'];
+function startBrief() {
+  let sel = TOPICS.slice();
+  try { const v = JSON.parse(localStorage.getItem('hubBriefTopics') || 'null'); if (Array.isArray(v) && v.length) sel = v.filter(t => TOPICS.includes(t)); } catch (e) {}
+  S.topics = sel; S.phase = 'pick'; S.chat = null; S.qa = []; S.deck = [];
+  say(4, '어떤 항목을 브리핑해 드릴까요?');
+  drawPick();
+}
+function drawPick() {
+  setSheet(true, {
+    tall: true, color: '#8A6C4E', kick: new Date().getHours() < 12 ? '아침 브리핑' : '오늘 리뷰', title: '브리핑 항목 고르기',
+    body: `<div style="padding:12px"><div class="chips" id="topics">${TOPICS.map(t => `<button class="chip${S.topics.includes(t) ? ' on' : ''}" data-topic="${t}" aria-pressed="${S.topics.includes(t)}">${t}</button>`).join('')}</div></div>
+      <div class="note">고른 항목의 기록만 읽어서 Claude에 보내요. 고른 항목은 다음에도 기억해요.</div>
+      <form id="qform" style="padding:10px 12px;display:flex;gap:6px;border-top:1px solid var(--line2);margin-top:6px"><input type="text" id="bq" aria-label="브리핑 비서에게 물어보기" placeholder="브리핑 비서에게 물어보기" style="flex:1"><button class="b2" style="flex:none">묻기</button></form>
+      <div class="note" style="padding-top:0">질문도 고른 항목의 기록을 보고 답해요.</div>`,
+    foot: `<button class="b2" data-act="skipBrief">브리핑 안 받기</button><button class="b1" data-act="runBrief"${S.topics.length ? '' : ' disabled'}>브리핑 받기 (${S.topics.length})</button>`
+  });
+}
+function skipBrief() {
+  S.phase = 'done'; setSheet(false); say(1, '알겠어요. 필요하면 언제든 불러 주세요!');
+  later(1800, closeAll);
+}
+const cut = (s, n) => clean(s).replace(/\s+/g, ' ').slice(0, n);
+async function gather(T) {
+  const d = new Date(), today = ymd(d), yday = ymd(addDays(d, -1)), tmr = ymd(addDays(d, 1)), soon = ymd(addDays(d, 3)), since = ymd(addDays(d, -3));
+  const morning = d.getHours() < 12;
+  const need = (t, f) => T.has(t) ? f() : Promise.resolve([]);
+  const both = f => (T.has('운동') || T.has('수면·컨디션')) ? f() : Promise.resolve([]);
+  const [tasks, events, groups, recent, meals, goals, sleep, cond, todo, bud, upd, persons, meets, bsum, bent] = await Promise.all([
+    need('업무·일정', () => rows(SHEET.work, 'tasks!A2:O')), (T.has('업무·일정') || T.has('만남')) ? rows(SHEET.work, 'events!A2:P') : [], need('업무·일정', () => rows(SHEET.work, 'groups!A2:B')),
+    both(() => rows(SHEET.gym, '최근!A2:N8')), need('식사', () => rows(SHEET.gym, '식단!A2:J')), need('식사', () => rows(SHEET.gym, '목표!A2:F')),
+    both(() => rows(SHEET.gym, '수면!A2:H')), both(() => rows(SHEET.gym, "'컨디션 기록'!A2:G")),
+    need('업무·일정', () => rows(SHEET.note, '할일!A2:E')), need('지출', () => rows(SHEET.note, '가계부대기!A2:H')), need('앱 업데이트', () => rows(SHEET.note, '업데이트대기!A2:D')),
+    need('만남', () => cols(SHEET.ppl, '인물', ['ID', '이름', '영어이름', '소속', '직함', '관계', '생일', '가족관계', '관심사/특징', '마지막 만남', '이슈'])), need('만남', () => cols(SHEET.ppl, '만남기록', ['ID', '날짜', '제목', '장소', '유형', '참석자ID', '참석자명', '대화 요약', '다음에 물어볼 것'])),
+    need('지출', () => rows(SHEET.bud, '요약!A1:B40')), need('지출', () => cols(SHEET.bud, '내역', ['날짜', '유형', '통', '계좌', '대구분', '소구분', '금액', '적요', '고정/변동']))
+  ]);
+  const gname = Object.fromEntries(groups.map(r => [r[0], r[1]]));
+  const data = { 기준: morning ? '아침 브리핑: 오늘 할 일 중심' : '오늘 리뷰: 오늘 한 일 평가와 내일 준비', 오늘: today + ' (' + WD[d.getDay()] + ') ' + hm(d), 브리핑항목: [...T] };
+  const evNear = events.filter(r => !r[13] && [today, tmr].includes(String(r[3] || '').slice(0, 10)));
+  if (T.has('업무·일정')) Object.assign(data, {
+    미완료업무: tasks.filter(r => r[5] !== 'true' && !r[8] && r[4] && r[4] <= soon).sort((a, b) => a[4] < b[4] ? -1 : 1).slice(0, 15).map(r => ({ 제목: r[3], 기한: r[4], 그룹: gname[r[9]] || '', 필수: r[14] === 'true', 메모: cut(r[11], 60) })),
+    최근완료업무: tasks.filter(r => r[5] === 'true' && (r[10] === today || r[10] === yday)).slice(0, 10).map(r => ({ 제목: r[3], 완료일: r[10] })),
+    일정: evNear.map(r => ({ 제목: r[1], 시작: r[3], 종일: r[5] === 'true', 그룹: gname[r[2]] || '', 장소: r[6] || '' })),
+    수첩할일: todo.filter(r => r[3] === '대기').map(r => ({ 내용: r[1], 기한: r[2] }))
+  });
+  if (T.has('운동') || T.has('수면·컨디션')) Object.assign(data, {
+    최근운동: recent.slice(0, 5).map(r => ({ 날짜: r[0], 장소: r[3], 운동분: r[6], 본세트: r[10], 기준갱신: r[11], 골프: r[12] || '', 기록: cut(r[13], T.has('운동') ? 380 : 120) })),
+    수면: sleep.filter(r => r[0] >= ymd(addDays(d, -6))).map(r => ({ 날짜: r[0], 취침: r[1], 기상: r[2], 수면시간: r[3], 상태: r[4], 만족도: r[5], 메모: cut(r[6], 60) })),
+    컨디션기록: cond.filter(r => r[0] >= since).map(r => ({ 날짜: r[0], 시각: r[1], 종류: r[2], 내용: r[3], 양: r[4], 메모: cut(r[5], 60) }))
+  });
+  if (T.has('식사')) Object.assign(data, {
+    식단: meals.filter(r => r[0] >= ymd(addDays(d, -2))).map(r => ({ 날짜: r[0], 끼니: r[1], 음식: r[2], 칼로리: r[4], 단백질g: r[6], 카페인mg: r[9] || '' })),
+    식단목표: goals.length ? { 칼로리: goals[goals.length - 1][1], 단백질g: goals[goals.length - 1][2], 탄수g: goals[goals.length - 1][3], 지방g: goals[goals.length - 1][4] } : '미설정'
+  });
+  if (T.has('지출')) {
+    const sum = Object.fromEntries(bsum.slice(1).map(r => [r[0], r[1]]));
+    if (String(sum['지난달 같은 날까지 지출'] || '') === '0') sum['지난달 같은 날까지 지출'] = '비교 불가(지난달 기록 없음)';
+    const ex = bent.filter(e => e['유형'] === '지출');
+    Object.assign(data, {
+      가계부요약: sum,
+      최근지출: ex.filter(e => e['날짜'] >= since).map(e => ({ 날짜: e['날짜'], 항목: [e['대구분'], e['소구분']].filter(Boolean).join(' > '), 금액: e['금액'], 적요: cut(e['적요'], 40), 고정변동: e['고정/변동'], 통: e['통'] })),
+      이번달항목별지출: Object.entries(ex.filter(e => (e['날짜'] || '').slice(0, 7) === today.slice(0, 7)).reduce((a, e) => { const k = e['대구분'] || '기타'; a[k] = (a[k] || 0) + (Number(e['금액']) || 0); return a; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 8),
+      가계부대기: bud.filter(r => r[6] === '대기').map(r => ({ 날짜: r[1], 금액: r[2], 적요: r[3] }))
+    });
+  }
+  if (T.has('앱 업데이트')) data.앱업데이트대기 = upd.filter(r => r[3] !== '완료').map(r => ({ 앱: r[0], 항목: cut(r[1], 80) }));
+  if (T.has('만남')) {
+    const byId = Object.fromEntries(persons.map(p => [p['ID'], p]));
+    const prof = p => p ? { 이름: p['이름'], 소속: cut(p['소속'], 30), 직함: cut(p['직함'], 20), 관계: p['관계'], 생일: p['생일'], 가족: cut(p['가족관계'], 60), 관심사: cut(p['관심사/특징'], 80), 이슈: cut(p['이슈'], 60), 마지막만남: p['마지막 만남'] } : null;
+    const upcoming = meets.filter(m => m['날짜'] >= today && m['날짜'] <= ymd(addDays(d, 7)));
+    const recentM = meets.filter(m => m['날짜'] < today && m['날짜'] >= ymd(addDays(d, -14)));
+    const birthdays = persons.filter(p => { const b = p['생일']; if (!b || b.startsWith('음력')) return false; const md = b.slice(5, 10); for (let i = 0; i < 8; i++) if (ymd(addDays(d, i)).slice(5) === md) return true; return false; }).map(p => ({ 이름: p['이름'], 생일: p['생일'] }));
+    Object.assign(data, {
+      다가오는만남: upcoming.map(m => ({ 날짜: m['날짜'], 제목: m['제목'], 장소: m['장소'], 참석자: (m['참석자ID'] || '').split(',').map(x => prof(byId[x.trim()])).filter(Boolean), 다음에물어볼것: m['다음에 물어볼 것'] })),
+      최근만남: recentM.map(m => ({ 날짜: m['날짜'], 제목: m['제목'], 참석자: m['참석자명'], 요약: cut(m['대화 요약'], 160), 다음에물어볼것: m['다음에 물어볼 것'] })),
+      워크로그약속: evNear.filter(r => /점심|저녁|약속|식사|모임|미팅|커피/.test(r[1] || '')).map(r => ({ 제목: r[1], 시작: r[3] })),
+      일주일내생일: birthdays
+    });
+  }
+  return { data, morning };
+}
+const RULES = `말투는 다정하고 짧은 해요체. 숫자는 데이터에 있는 것만 쓰고 지어내지 마.
+수면·컨디션: 수면시간·만족도·음주·카페인·통증·세션RPE를 최근 운동 수행(RPE, 기준갱신)과 연결해서 봐. 통증이 이어지거나 강하면 쉬거나 확인해 보라고만 해. 의학적 진단·처방은 하지 마.
+식단목표가 '미설정'이면 목표를 정하면 더 정확하다고 한 줄 넣어.
+지출: 가계부요약(이번 달 수입·지출·지출 상위)과 최근지출·이번달항목별지출을 보고 흐름을 짚어 줘. 고정비와 변동비를 구분해서 말하고, 순자산·잔액 같은 큰 숫자는 묻지 않으면 꺼내지 마. 가계부대기는 아직 확정 안 된 지출이야. '비교 불가'는 비교하지 마.
+만남: 다가오는 만남의 참석자 소속·관계·관심사·지난 대화와 '다음에 물어볼 것'을 짧게 챙겨 줘. 연락처 같은 민감 정보는 없고 지어내지 마.`;
+async function runBrief() {
+  const T = new Set(S.topics);
+  if (!T.size) return;
+  try { localStorage.setItem('hubBriefTopics', JSON.stringify(S.topics)); } catch (e) {}
+  setSheet(false);
+  S.phase = 'think'; say(3, '기록을 읽고 의견을 정리하고 있어요…');
+  try {
+    const { data, morning } = await gather(T);
+    S.ctx = data;
+    const sample = await getSample();
+    if (!sample) throw { message: '이 화면에서는 Claude를 부를 수 없어요' };
+    const prompt = `너는 개인 비서 앱의 '브리핑 비서'야. 아래 데이터만 근거로 ${morning ? '아침 브리핑' : '오늘 리뷰'}를 만들어.
+${RULES}
+데이터가 없는 주제는 '기록이 없어요'라고 짧게 쓰거나 빼. 카드 주제는 브리핑항목에 있는 것만, 항목마다 한 장(업무·일정은 업무와 일정으로 나눠도 됨).
+각 카드: 어제/오늘 기록 요약 → 비서 의견(평가) → 오늘(또는 내일)은 이렇게(실천 2개 이내).
+mood: 칭찬할 일이면 praise, 설명이면 explain, 주의가 필요하면 worry, 그 외 neutral.
+JSON만 답해: {"greeting":"말풍선 인사 한 문장","cards":[{"topic":"","mood":"","say":"말풍선 한 문장(30자 이내)","blocks":[{"h":"제목","rows":["한두 줄"]}]}],"closing":"마무리 한 문장"}
+데이터:
+${JSON.stringify(data)}`;
+    const res = await sample.json(prompt, { modelTier: 'default' });
+    const cards = (res && Array.isArray(res.cards) ? res.cards : []).filter(c => c && c.topic);
+    if (!cards.length) throw { message: '브리핑 내용을 만들지 못했어요' };
+    S.deck = cards; S.card = 0; S.closing = res.closing || '오늘도 수고하셨어요!'; S.kind = morning ? '아침 브리핑' : '오늘 리뷰';
+    S.phase = 'main';
+    if (morning && res.greeting) { say(5, res.greeting); later(1600, () => drawCard()); setSheet(true, { color: '#8A6C4E', kick: S.kind, title: '준비됐어요', body: '<div class="empty">카드를 펼치는 중…</div>' }); }
+    else drawCard();
+    const now = iso(new Date());
+    append(SHEET.note, '브리핑!A1', cards.map(c => [now, S.kind, c.topic, JSON.stringify(c)])).catch(() => {});
+  } catch (e) { S.phase = 'main'; say(6, '브리핑을 만들지 못했어요.'); setSheet(true, { color: '#8A6C4E', kick: '브리핑 비서', title: '브리핑 실패', body: `<div class="empty">${esc(errText(e))}</div>`, foot: '<button class="b2" data-act="close">닫기</button><button class="b1" data-act="runBrief">다시 시도</button>' }); }
+}
+async function askBrief(q) {
+  q = (q || '').trim(); if (!q) return;
+  S.qa = S.qa || []; S.qa.push({ q, a: null });
+  S.phase = 'think'; say(3, '잠깐만요, 기록을 볼게요…'); drawQA(true);
+  try {
+    const sample = await getSample();
+    if (!sample) throw { message: '이 화면에서는 Claude를 부를 수 없어요' };
+    if (!S.chat) {
+      if (!S.ctx) { const T = new Set(S.topics && S.topics.length ? S.topics : TOPICS); S.ctx = (await gather(T)).data; }
+      S.chat = [{ role: 'user', content: `너는 개인 비서 앱의 '브리핑 비서'야. 아래 데이터${S.deck && S.deck.length ? '와 방금 보여 준 브리핑' : ''}만 근거로 사용자 질문에 답해.
+${RULES}
+데이터에 없는 건 없다고 말해. 답은 3~6줄.
+JSON만 답해: {"say":"말풍선 한 문장(30자 이내)","mood":"praise|explain|worry|neutral","answer":"답(줄바꿈 \\n)"}
+데이터: ${JSON.stringify(S.ctx)}
+${S.deck && S.deck.length ? '방금 브리핑: ' + JSON.stringify(S.deck) : ''}
+질문: ${q}` }];
+    } else S.chat.push({ role: 'user', content: '질문: ' + q });
+    const res = await sample.json(S.chat, { modelTier: 'default' });
+    const ans = res && typeof res === 'object' ? res : { answer: String(res || '') };
+    S.chat.push({ role: 'assistant', content: JSON.stringify(ans) });
+    S.qa[S.qa.length - 1].a = ans.answer || '답을 받지 못했어요.';
+    S.phase = 'main'; say(MOOD[ans.mood] ?? 4, (ans.say || '').slice(0, 40));
+  } catch (e) { S.qa[S.qa.length - 1].a = '답하지 못했어요: ' + errText(e); S.phase = 'main'; say(6, '답하다가 문제가 생겼어요.'); }
+  drawQA();
+}
+function drawQA(busy) {
+  setSheet(true, {
+    tall: true, color: '#8A6C4E', kick: '브리핑 비서', title: '질문하기', pager: `질문 ${S.qa.length}회`,
+    body: S.qa.map(x => `<div class="blk"><h4 style="color:var(--walnut)">Q. ${esc(x.q)}</h4>${x.a == null ? '<p><span class="spin"></span>기록을 보는 중…</p>' : esc(x.a).split('\n').map(l => `<p><span>${l}</span></p>`).join('')}</div>`).join('') + '<div style="height:10px"></div>',
+    foot: `<form id="qform" style="display:flex;gap:6px;flex:1"><input type="text" id="bq" aria-label="이어서 물어보기" placeholder="이어서 물어보기" style="flex:1"${busy ? ' disabled' : ''}><button class="b1" style="flex:none;width:64px"${busy ? ' disabled' : ''}>묻기</button></form>${S.deck && S.deck.length ? '<button class="b2" data-act="backCards">카드</button>' : ''}<button class="b2" data-act="close">닫기</button>`
+  });
+  $('body').scrollTop = 99999;
+}
+function drawCard() {
+  const c = S.deck[S.card]; if (!c) return;
+  say(MOOD[c.mood] ?? 0, c.say || '');
+  const colors = ['#8A6C4E', '#5E6B54', '#72543D', '#B4483C'];
+  setSheet(true, {
+    color: '#8A6C4E', kick: S.kind, title: c.topic, pager: `${S.card + 1} / ${S.deck.length}`,
+    body: (c.blocks || []).map((b, i) => `<div class="blk"><h4 style="color:${colors[i % 4]}">${esc(b.h)}</h4>${(b.rows || []).map(r => `<p><span style="color:${colors[i % 4]}">·</span><span>${esc(r)}</span></p>`).join('')}</div>`).join('') + '<div style="height:10px"></div>',
+    foot: `<button class="b2" data-act="prev"${S.card ? '' : ' disabled'}>이전</button><button class="b2" data-act="ask" style="flex:1">질문</button><button class="b1" data-act="next" style="flex:none;width:110px">${S.card < S.deck.length - 1 ? '다음 →' : '마무리'}</button>`
+  });
+}
+function briefDone() {
+  S.phase = 'done'; say(1, S.closing);
+  setSheet(true, { color: '#8A6C4E', kick: S.kind, title: '브리핑 끝', body: '<div class="blk"><p>오늘 브리핑은 수첩 시트의 브리핑 탭에 저장했어요.</p></div>', foot: '<button class="b2" data-act="ask">질문하기</button><button class="b1" data-act="close" style="background:var(--char)">확인</button>' });
+}
+
+/* ---------- 찾기 ---------- */
+const SOURCES = {
+  worklog_tasks: ['워크로그 할일', async () => (await rows(SHEET.work, 'tasks!A2:O')).filter(r => !r[8]).map(r => ({ 제목: r[3], 기한: r[4], 완료: r[5] === 'true', 완료일: r[10], 메모: String(r[11] || '').slice(0, 80) }))],
+  worklog_events: ['워크로그 일정', async () => (await rows(SHEET.work, 'events!A2:P')).filter(r => !r[13]).map(r => ({ 제목: r[1], 시작: r[3], 장소: r[6], 메모: String(r[7] || '').slice(0, 80) }))],
+  workout_sessions: ['라잇웨잇 운동 세션', async () => (await rows(SHEET.gym, '세션!A2:N')).map(r => ({ 날짜: r[0], 장소: r[3], 운동분: r[6], 기준갱신: r[11], 골프: r[12], 기록: String(r[13] || '').slice(0, 300) }))],
+  meals: ['라잇웨잇 식단', async () => (await rows(SHEET.gym, '식단!A2:I')).map(r => ({ 날짜: r[0], 끼니: r[1], 음식: r[2], 칼로리: r[4], 단백질g: r[6] }))],
+  notebook_memos: ['수첩 메모', async () => (await rows(SHEET.note, '메모!A2:G')).map(r => ({ 시각: r[1], 내용: r[2], 상태: r[4], 전송처: r[5] }))],
+  sleep: ['라잇웨잇 수면', async () => (await rows(SHEET.gym, '수면!A2:H')).map(r => ({ 날짜: r[0], 취침: r[1], 기상: r[2], 수면시간: r[3], 상태: r[4], 만족도: r[5], 메모: r[6] }))],
+  condition_log: ['라잇웨잇 컨디션 기록(음주·카페인·통증·컨디션·세션RPE)', async () => (await rows(SHEET.gym, "'컨디션 기록'!A2:G")).map(r => ({ 날짜: r[0], 시각: r[1], 종류: r[2], 내용: r[3], 양: r[4], 메모: r[5] }))],
+  budget_pending: ['가계부 대기함', async () => (await rows(SHEET.note, '가계부대기!A2:H')).map(r => ({ 날짜: r[1], 금액: r[2], 적요: r[3], 분류: r[4], 상태: r[6] }))],
+  persons: ['PEOPLEs 사람(소속·관계·관심사)', async () => (await cols(SHEET.ppl, '인물', ['이름', '영어이름', '소속', '직함', '관계', '생일', '관심사/특징', '마지막 만남', '메모'])).map(p => ({ ...p, 메모: (p['메모'] || '').slice(0, 100) }))],
+  meetings: ['PEOPLEs 만남 기록', async () => (await cols(SHEET.ppl, '만남기록', ['날짜', '제목', '장소', '유형', '참석자명', '대화 요약', '다음에 물어볼 것'])).map(m => ({ ...m, '대화 요약': (m['대화 요약'] || '').slice(0, 200) }))],
+  budget_entries: ['가계부 내역(수입·지출·이체)', async () => cols(SHEET.bud, '내역', ['날짜', '유형', '통', '계좌', '대구분', '소구분', '금액', '적요', '고정/변동'])],
+};
+function startSearch() {
+  S.phase = 'main'; S.results = null; say(4, '어떤 기록을 찾을까요?');
+  drawSearch();
+}
+function drawSearch(state) {
+  const r = S.results;
+  let list = '';
+  if (state === 'busy') list = '<div class="empty"><span class="spin"></span>기록실을 뒤지는 중…</div>';
+  else if (r && r.items && r.items.length) list = `<div class="note">${esc(r.answer || '')}</div>` + r.items.map(it => `<div class="row"><span class="t mono">${esc(String(it.date || '').slice(5))}</span><span class="x">${esc(it.title)}<small>${esc(it.sub || '')}</small></span><span class="mono" style="font-size:13px">${esc(it.value || '')}</span></div>`).join('');
+  else if (r) list = `<div class="empty">${esc(r.answer || '찾지 못했어요.')}</div>`;
+  else list = '<div class="note">찾을 수 있는 곳: 워크로그 할일·일정, 라잇웨잇 운동·식단·수면·컨디션 기록, 가계부 내역·대기함, 수첩 메모, PEOPLEs 사람·만남</div>';
+  setSheet(true, {
+    tall: true, color: '#34302B', kick: '검색 비서', title: '기록 찾기',
+    body: `<form id="sform" style="padding:10px 12px 6px;display:flex;gap:6px"><input type="text" id="q" aria-label="찾을 기록" placeholder="예) 이번 달 스쿼트 기록" value="${esc(S.query)}" style="flex:1"><button class="b1" style="flex:none;width:64px;background:var(--char)" ${state === 'busy' ? 'disabled' : ''}>찾기</button></form><div style="border-top:1px solid var(--line2)">${list}</div>`
+  });
+}
+async function runSearch(q) {
+  S.query = q; if (!q) return;
+  S.phase = 'think'; say(2, '기록실을 뒤지는 중이에요…'); drawSearch('busy');
+  try {
+    const sample = await getSample();
+    if (!sample) throw { message: '이 화면에서는 Claude를 부를 수 없어요' };
+    const cache = {};
+    const tools = [{
+      name: 'read_source', description: '기록 출처 하나를 읽어 행 목록을 돌려준다. 출처: ' + Object.entries(SOURCES).map(([k, v]) => k + '=' + v[0]).join(', '),
+      inputSchema: { type: 'object', properties: { source: { type: 'string', enum: Object.keys(SOURCES) } }, required: ['source'] },
+      execute: async ({ source }) => { if (!SOURCES[source]) throw new Error('없는 출처'); if (!cache[source]) cache[source] = (await SOURCES[source][1]()).slice(-300); return cache[source]; }
+    }];
+    const res = await sample.json(`너는 개인 비서 앱의 '검색 비서'야. 오늘은 ${ymd(new Date())}. 사용자의 질문에 맞는 출처를 read_source로 읽고 찾아.
+질문: ${q}
+JSON만 답해: {"found":true|false,"answer":"한두 문장 답(합계·횟수 등)","items":[{"date":"YYYY-MM-DD","title":"","sub":"","value":""}]} items는 8개 이내, 최근순. 데이터에 없으면 found:false와 이유.`, { tools, modelTier: 'default' });
+    S.results = res && typeof res === 'object' ? res : { found: false, answer: '답을 받지 못했어요.' };
+    const ok = S.results.found && S.results.items && S.results.items.length;
+    S.phase = ok ? 'result' : 'none';
+    say(ok ? 5 : 1, ok ? (S.results.answer || '찾았어요!').slice(0, 40) : '못 찾았어요. 기간이나 앱을 바꿔 볼까요?');
+    drawSearch();
+  } catch (e) { S.results = { found: false, answer: errText(e) }; S.phase = 'none'; say(1, '찾다가 문제가 생겼어요.'); drawSearch(); }
+}
+
+/* ---------- 알림 · 연결 정보 ---------- */
+async function showPending() {
+  setSheet(true, { tall: true, color: '#72543D', kick: '알림', title: '앱별 업데이트 대기', body: '<div class="empty"><span class="spin"></span>불러오는 중…</div>', foot: '<button class="b2" data-act="close" style="flex:1">닫기</button>' });
+  S.mode = S.mode === 'idle' ? 'panel' : S.mode;
+  try {
+    const u = (await rows(SHEET.note, '업데이트대기!A2:D')).filter(r => r[3] !== '완료');
+    const by = {}; u.forEach(r => (by[r[0] || '기타'] = by[r[0] || '기타'] || []).push(r));
+    $('body').innerHTML = u.length ? Object.entries(by).map(([app, list]) => `<div class="blk"><h4 style="color:var(--walnut)">${esc(app)} · ${list.length}건</h4>${list.map(r => `<p><span>·</span><span>${esc(r[1])}</span></p>`).join('')}</div>`).join('') + '<div class="note">대기 목록은 채팅에서 Claude에게 "업데이트 대기에 추가해 줘"라고 하면 수첩 시트에 적어 둬요.</div>'
+      : '<div class="empty">업데이트 대기 항목이 없어요. 채팅에서 Claude에게 추가를 부탁하면 여기에 모여요.</div>';
+  } catch (e) { $('body').innerHTML = `<div class="empty">${esc(errText(e))}</div>`; }
+}
+/* ---------- 사무실 물건 ---------- */
+function loginSheet() {
+  setSheet(true, { color: '#4A6FA5', kick: '구글 연결', title: '먼저 연결해 주세요', body: '<div class="empty">수첩·워크로그·라잇웨잇 시트를 읽으려면 구글 계정 연결이 필요해요. 한 번 연결하면 1시간 동안 유지돼요.</div>', foot: '<button class="b1" data-act="login" style="background:#4A6FA5">구글 연결</button>' });
+}
+function needGo(mode) { if (!valid()) return loginSheet(); open(mode); }
+const loading = (color, kick, title) => setSheet(true, { tall: true, color, kick, title, body: '<div class="empty"><span class="spin"></span>불러오는 중…</div>' });
+
+async function showLaptop() {
+  if (!valid()) return loginSheet();
+  loading('#4A6FA5', '노트북', '오늘');
+  try {
+    const d = new Date(), today = ymd(d), tmr = ymd(addDays(d, 1));
+    const [tasks, events, todo] = await Promise.all([rows(SHEET.work, 'tasks!A2:O'), rows(SHEET.work, 'events!A2:P'), rows(SHEET.note, '할일!A2:E')]);
+    const ev = events.filter(r => !r[13] && [today, tmr].includes(String(r[3] || '').slice(0, 10))).sort((a, b) => String(a[3]) < String(b[3]) ? -1 : 1);
+    const tk = tasks.filter(r => r[5] !== 'true' && !r[8] && r[4] && r[4] <= today).sort((a, b) => a[4] < b[4] ? -1 : 1);
+    const td = todo.filter(r => r[3] === '대기');
+    const evRow = r => { const s = String(r[3] || ''), day = s.slice(0, 10) === today ? '오늘' : '내일'; return `<div class="row"><span class="t mono">${day}${s.length > 10 ? '<br>' + esc(s.slice(11, 16)) : ''}</span><span class="x">${esc(r[1])}${r[6] ? `<small>${esc(r[6])}</small>` : ''}</span></div>`; };
+    $('body').innerHTML =
+      `<div class="blk"><h4 style="color:#4A6FA5">일정 · 오늘과 내일</h4></div>${ev.length ? ev.map(evRow).join('') : '<div class="empty">일정이 없어요.</div>'}` +
+      `<div class="blk"><h4 style="color:#4A6FA5">업무 · 오늘까지 미완료 ${tk.length}건</h4></div>${tk.length ? tk.slice(0, 20).map(r => `<div class="row"><span class="t mono">${esc(r[4].slice(5))}</span><span class="x">${esc(r[3])}</span>${r[4] < today ? '<span class="tag" style="color:#B4483C;border-color:#B4483C">지남</span>' : ''}</div>`).join('') : '<div class="empty">밀린 업무가 없어요.</div>'}` +
+      (td.length ? `<div class="blk"><h4 style="color:#4A6FA5">수첩 할일 ${td.length}건</h4></div>${td.map(r => `<div class="row"><span class="t mono">${esc((r[2] || '').slice(5))}</span><span class="x">${esc(r[1])}</span></div>`).join('')}` : '') + '<div style="height:10px"></div>';
+  } catch (e) { $('body').innerHTML = `<div class="empty">${esc(errText(e))}</div>`; }
+}
+async function showMug() {
+  if (!valid()) return loginSheet();
+  loading('#8A6C4E', '머그컵', '오늘 카페인');
+  try {
+    const today = ymd(new Date());
+    const [meals, sess, cond] = await Promise.all([rows(SHEET.gym, '식단!A2:J'), rows(SHEET.gym, '세션!A2:I'), rows(SHEET.gym, "'컨디션 기록'!A2:E")]);
+    const items = [];
+    meals.filter(r => r[0] === today && Number(r[9]) > 0).forEach(r => items.push([r[2] || '음료', Number(r[9]), '식단']));
+    sess.filter(r => r[0] === today && Number(r[8]) > 0).forEach(r => items.push([r[7] || '운동 전 섭취', Number(r[8]), '운동']));
+    cond.filter(r => r[0] === today && r[2] === '카페인' && Number(r[4]) > 0).forEach(r => items.push([r[3] || '카페인', Number(r[4]), '기록']));
+    const tot = items.reduce((a, x) => a + x[1], 0), pct = Math.min(100, Math.round(tot / 400 * 100)), over = tot >= 400;
+    $('title').textContent = `오늘 카페인 ${tot}mg`;
+    $('body').innerHTML = `<div style="padding:16px 14px;display:flex;gap:18px;align-items:center">
+      <img src="img/${mugStage(tot)}.png" alt="" style="width:96px;flex:none">
+      <div style="font-size:13px;line-height:1.7"><b style="font-size:22px">${pct}%</b> <span style="color:var(--mute)">/ 하루 400mg 기준</span><br>${over ? '오늘은 그만 마시는 게 좋겠어요.' : tot ? `${400 - tot}mg 더 마실 수 있어요.` : '아직 카페인 기록이 없어요.'}</div></div>
+      ${items.map(x => `<div class="row"><span class="x">${esc(x[0])}<small>${x[2]}</small></span><span class="mono" style="font-size:12px">${x[1]}mg</span></div>`).join('')}
+      <div class="note">식단·운동 전 섭취·컨디션 기록의 카페인을 더했어요. 400mg는 성인 하루 상한으로 흔히 쓰는 기준이에요.</div>`;
+  } catch (e) { $('body').innerHTML = `<div class="empty">${esc(errText(e))}</div>`; }
+}
+async function showPlant() {
+  if (!valid()) return loginSheet();
+  loading('#4F6B45', '화분', '연속 기록');
+  try {
+    const d = new Date(), today = ymd(d);
+    const [meals, sess, sleep, cond, memo] = await Promise.all([rows(SHEET.gym, '식단!A2:A'), rows(SHEET.gym, '세션!A2:A'), rows(SHEET.gym, '수면!A2:A'), rows(SHEET.gym, "'컨디션 기록'!A2:A"), rows(SHEET.note, '메모!B2:B')]);
+    const days = new Set([...meals, ...sess, ...sleep, ...cond].map(r => r[0]).concat(memo.map(r => String(r[0] || '').slice(0, 10))).filter(Boolean));
+    const start = days.has(today) ? 0 : 1; let n = 0;
+    while (days.has(ymd(addDays(d, -(start + n))))) n++;
+    const lv = n >= 30 ? 5 : n >= 14 ? 4 : n >= 7 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0, leaves = lv * 2;
+    let svg_ = `<svg width="110" height="130" viewBox="0 0 110 130" aria-hidden="true"><path d="M30 92h50l-6 34H36z" fill="#E9E7E3" stroke="#34302B" stroke-width="2"/><path d="M55 92V${86 - lv * 13}" stroke="#4F6B45" stroke-width="3"/>`;
+    for (let i = 0; i < 0; i++) { const y = 0, sd = 1; svg_ += `<ellipse cx="${55 + sd * 12}" cy="${y}" rx="11" ry="5" transform="rotate(${sd * -25} ${55 + sd * 12} ${y})" fill="${lv >= 4 ? '#4F6B45' : '#75836A'}"/>`; }
+    const svg = `<img src="img/${plantStage(n, days.size > 0)}.png" alt="" style="width:110px;flex:none">`;
+    const next = [1, 3, 7, 14, 30].find(t => t > n);
+    $('title').textContent = `연속 기록 ${n}일째`;
+    $('body').innerHTML = `<div style="padding:16px 14px;display:flex;gap:16px;align-items:center">${svg}<div style="font-size:13px;line-height:1.7">${n ? `${n}일 동안 빠지지 않고 기록했어요.` : days.size ? '기록이 끊겨서 시들었어요.' : '아직 연속 기록이 없어요.'}<br>${!days.has(today) ? '<b>오늘 기록하면 이어져요.</b><br>' : ''}${next ? `${next}일이 되면 한 단계 자라요.` : '꽃이 피었어요!'}</div></div>
+      <div class="note">식단·운동·수면·컨디션 기록이나 수첩 메모가 하나라도 있으면 기록한 날로 쳐요.</div>`;
+  } catch (e) { $('body').innerHTML = `<div class="empty">${esc(errText(e))}</div>`; }
+}
+async function showCork() {
+  if (!valid()) return loginSheet();
+  loading('#B99A78', '코르크보드', '보내기 전 메모');
+  try {
+    const wait = (await rows(SHEET.note, '메모!A2:G')).filter(r => r[4] === '대기').reverse();
+    const colors = ['#FFF4B8', '#DFF0D8', '#FDE2D9', '#DDE8F7'];
+    $('title').textContent = `보내기 전 메모 ${wait.length}건`;
+    $('body').innerHTML = wait.length ? `<div class="cork">${wait.map((m, i) => `<div class="post" style="background:${colors[i % 4]}">${esc(m[2])}<small>${esc(String(m[1] || '').slice(5, 16).replace('T', ' '))}${m[3] ? ' · ' + esc(m[3]) : ''}</small></div>`).join('')}</div>` : '<div class="empty">붙어 있는 메모가 없어요.</div>';
+    $('foot').innerHTML = `<button class="b2" data-go="note">메모 적기</button>${wait.length ? '<button class="b1" data-go="send" style="background:var(--sage)">정리 비서 부르기</button>' : ''}`;
+  } catch (e) { $('body').innerHTML = `<div class="empty">${esc(errText(e))}</div>`; }
+}
+
+/* ---------- 문 · 비서 친밀도 ---------- */
+const MATES = {
+  send: { name: '정리 비서', role: '메모를 분류해 각 앱으로 보내요', color: '#5E6B54', img: 'o' },
+  brief: { name: '브리핑 비서', role: '리뷰·내일 준비·질문 답변', color: '#8A6C4E', img: 'b' },
+  search: { name: '검색 비서', role: '앱 안의 기록을 찾아요', color: '#34302B', img: 's' }
+};
+const LV = [0, 3, 10, 25, 50];
+const LINES = {
+  send: ['안녕하세요!', '오늘도 깔끔하게 정리해 볼까요?', '메모가 많을수록 신나요!', '말 안 해도 어디로 보낼지 알 것 같아요.', '저 없으면 수첩이 넘칠걸요?'],
+  brief: ['안녕하세요!', '오늘 하루 어떠셨어요?', '기록이 쌓이니 보이는 게 많아요.', '이번 주 컨디션, 제가 다 보고 있어요.', '최고의 파트너가 된 것 같아요!'],
+  search: ['안녕하세요!', '찾을 게 있으면 말만 하세요.', '기록실 지도가 머릿속에 있어요.', '어디 있는지 대충 들어도 찾아요.', '기록실은 이제 우리 집 같아요.']
+};
+const calls = () => store.get('hubMates', { send: 0, brief: 0, search: 0 });
+const level = n => LV.filter(t => n >= t).length;
+function greetMate(k) {
+  if (!LINES[k]) return '안녕하세요!';
+  const c = calls(), before = level(c[k] || 0); c[k] = (c[k] || 0) + 1; store.set('hubMates', c);
+  const lv = level(c[k]);
+  return lv > before && lv > 1 ? `친밀도 Lv.${lv}! ${LINES[k][lv - 1]}` : LINES[k][lv - 1];
+}
+function showDoor() {
+  const c = calls();
+  setSheet(true, { tall: true, color: '#72543D', kick: '문', title: '누구를 부를까요?',
+    body: Object.entries(MATES).map(([k, m]) => { const n = c[k] || 0, lv = level(n), nx = LV[lv], p = nx ? Math.round((n - LV[lv - 1]) / (nx - LV[lv - 1]) * 100) : 100;
+      return `<div class="mate"><div class="ph"><img src="${IMG[m.img][0]}" alt=""></div><div class="x"><b>${m.name}</b> <span class="mono" style="font-size:11px;color:${m.color}">Lv.${lv}</span><small>${m.role}</small><div class="bar"><i style="width:${p}%;background:${m.color}"></i></div><small>${nx ? `다음 레벨까지 ${nx - n}번` : '최고 레벨'}</small></div><button class="go" data-go="${k}" style="background:${m.color}">부르기</button></div>`; }).join('') +
+      '<div class="note">부를 때마다 친밀도가 올라 인사말이 바뀌어요. 친밀도는 이 폰에만 저장돼요.</div>' });
+}
+
+/* ---------- 사무실 소품 그림 (화분·머그·포스트잇·노트북 화면) ---------- */
+const PROP = { 'plant-0': [25, 454, 39], 'plant-1': [25, 446, 38], 'plant-2': [19, 431, 46], 'plant-3': [10, 409, 68], 'plant-4': [4, 403, 78], 'plant-5': [7, 403, 76], 'plant-wilt': [17, 421, 59], 'mug-0': [350, 405, 76], 'mug-1': [350, 370, 76], 'mug-2': [350, 400, 76] };
+const NOTE_POS = [[160, 168, 4], [176, 186, -5], [112, 205, 3], [140, 176, -3]];
+function plantStage(n, any) { if (!n) return any ? 'plant-wilt' : 'plant-0'; return 'plant-' + (n >= 30 ? 5 : n >= 14 ? 4 : n >= 7 ? 3 : n >= 3 ? 2 : 1); }
+const mugStage = tot => tot <= 0 ? 'mug-0' : tot < 400 ? 'mug-1' : 'mug-2';
+function setProp(id, name) { const el = $(id), p = PROP[name]; if (!p) return; el.src = `img/${name}.png`; Object.assign(el.style, { left: p[0] + 'px', top: p[1] + 'px', width: p[2] + 'px', display: 'block' }); }
+function propTone() { const tk = timeKey(); const f = tk === 'evening' ? 'brightness(.8) sepia(.2)' : tk === 'morning' ? 'brightness(.96) sepia(.06)' : 'none'; ['oPlant', 'oMug', 'oNotes'].forEach(i => $(i).style.filter = f); }
+async function loadProps() {
+  if (!valid()) return;
+  try {
+    const d = new Date(), today = ymd(d);
+    const [meals, sess, sleep, cond, memo, events] = await Promise.all([
+      rows(SHEET.gym, '식단!A2:J'), rows(SHEET.gym, '세션!A2:I'), rows(SHEET.gym, '수면!A2:A'), rows(SHEET.gym, "'컨디션 기록'!A2:E"),
+      rows(SHEET.note, '메모!A2:E'), rows(SHEET.work, 'events!A2:N')]);
+    let caf = 0;
+    meals.filter(r => r[0] === today).forEach(r => caf += Number(r[9]) || 0);
+    sess.filter(r => r[0] === today).forEach(r => caf += Number(r[8]) || 0);
+    cond.filter(r => r[0] === today && r[2] === '카페인').forEach(r => caf += Number(r[4]) || 0);
+    const days = new Set([...meals, ...sess, ...sleep, ...cond].map(r => r[0]).concat(memo.map(r => String(r[1] || '').slice(0, 10))).filter(Boolean));
+    const start = days.has(today) ? 0 : 1; let n = 0;
+    while (days.has(ymd(addDays(d, -(start + n))))) n++;
+    setProp('oPlant', plantStage(n, days.size > 0));
+    setProp('oMug', mugStage(caf));
+    const wait = Math.min(4, memo.filter(r => r[4] === '대기').length);
+    $('oNotes').innerHTML = NOTE_POS.slice(0, wait).map((p, i) => `<img src="img/note-${i % 3}.png" alt="" style="position:absolute;left:${p[0]}px;top:${p[1]}px;width:17px;transform:rotate(${p[2]}deg)">`).join('');
+    $('oScreen').style.display = events.some(r => !r[13] && String(r[3] || '').slice(0, 10) === today) ? 'block' : 'none';
+    propTone();
+  } catch (e) {}
+}
+
+/* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.call) return callMate(t.dataset.call);
-  if (t.dataset.cat) { cat = t.dataset.cat; document.querySelectorAll('#cats .chip').forEach(c => c.classList.toggle('on', c.dataset.cat === cat)); return; }
+  const t = e.target.closest('button, [data-act]'); if (!t) return;
+  if (t.dataset.go) return needGo(t.dataset.go);
+  if (t.dataset.cat) { S.cat = t.dataset.cat; document.querySelectorAll('#cats .chip').forEach(c => c.classList.toggle('on', c.dataset.cat === S.cat)); return; }
+  if (t.dataset.tog) { const it = S.items[+t.dataset.tog]; it.on = !it.on; drawSend(); return; }
   const a = t.dataset.act || t.id;
-  if (a === 'close') return sheet(false);
-  if (a === 'login') return login(valid() ? '' : 'consent').catch(err => toast(err.message));
-  if (a === 'note') return showNote();
-  if (a === 'save') return saveMemo();
+  if (a === 'close') return closeAll();
+  if (a === 'login') return login().catch(err => toast(err.message));
   if (a === 'hLaptop') return showLaptop();
   if (a === 'hMug') return showMug();
   if (a === 'hPlant') return showPlant();
   if (a === 'hCork') return showCork();
   if (a === 'hDoor') return showDoor();
+  if (a === 'saveMemo') return saveMemo();
+  if (a === 'sendNow') return sendNow();
+  if (a === 'retrySend') return startSend();
+  if (t.dataset.topic) { const tp = t.dataset.topic; S.topics = S.topics.includes(tp) ? S.topics.filter(x => x !== tp) : TOPICS.filter(x => x === tp || S.topics.includes(x)); drawPick(); return; }
+  if (a === 'runBrief') return runBrief();
+  if (a === 'ask') { S.qa = S.qa || []; return drawQA(); }
+  if (a === 'backCards') { if (S.card >= S.deck.length) S.card = S.deck.length - 1; return drawCard(); }
+  if (a === 'skipBrief') return skipBrief();
+  if (a === 'prev') { if (S.card > 0) { S.card--; drawCard(); } return; }
+  if (a === 'next') { if (S.card < S.deck.length - 1) { S.card++; drawCard(); } else briefDone(); return; }
+  if (a === 'tap') { const w = WHO[S.mode]; if (w) { S.tap = (S.tap + 1) % TAPS[w[2]].length; render(); } return; }
+  if (a === 'bell') { clearT(); S.mode = 'idle'; render(); return showPending(); }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id === 'sform') { e.preventDefault(); runSearch($('q').value.trim()); }
+  if (e.target.id === 'qform') { e.preventDefault(); const v = $('bq').value; if (v.trim()) askBrief(v); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'memo' && !e.shiftKey && !e.isComposing) { e.preventDefault(); saveMemo(); } });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { setLoginUI(); loadAll(); } });
-if ((C.clientId || '').startsWith('YOUR_')) toast('config.js에 구글 클라이언트 ID를 넣어 주세요');
-loadAll();
+
+render();
+setTimeout(loadStats, 300);
+/* 깃허브 앱의 문에서 부르면 주소 끝(#brief 등)으로 해당 비서가 바로 들어와요 */
+function route() { const h = (location.hash || '').slice(1); if (['note', 'send', 'brief', 'search'].includes(h)) { setTimeout(() => open(h), 250); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
+addEventListener('hashchange', route); route();
+setLoginUI();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { setLoginUI(); if (S.mode === 'idle') loadStats(); } });
+if ((CFG.clientId || '').startsWith('YOUR_')) toast('config.js에 구글 클라이언트 ID를 넣어 주세요');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
