@@ -59,7 +59,27 @@ body.mini{background:#fff;display:block}body.mini #mini{display:block}body.mini 
 #miniList .row{padding:6px 0;border-bottom:1px solid #EEECE9;display:flex;gap:9px;font-size:13px}
 #miniList .t{color:#999;font-size:11px;width:72px;flex:none}#miniList small{display:block;color:#999;font-size:11px}#miniList .x{flex:1}
 #miniList summary,#miniList .note,#miniList .empty{font-size:12px;color:#888;padding:8px 0}#miniList .tag{font-size:10px;color:#999}
-#sec{left:237px;top:142px;height:196px;opacity:0;z-index:2;pointer-events:none;transition:opacity .3s}
+#menu{z-index:3}
+body.wide2 #stage{width:1280px;height:800px}
+body.wide2 #bg,body.wide2 #fg{width:1280px;height:720px;object-position:50% 50%}
+body.wide2 #menu{top:720px;height:80px;flex-direction:row;align-items:center;padding:10px 16px;gap:18px}
+body.wide2 #greet{width:220px;flex:none;font-size:13px}
+body.wide2 #btns{grid-template-columns:repeat(4,170px);gap:10px}
+body.wide2 .mb{height:58px;flex-direction:row;gap:12px}
+body.wide2 .mb svg{width:24px;height:24px}
+body.wide2 .mb small{display:none}
+body.wide2 #sheet{left:auto;right:10px;width:410px;top:66px;bottom:90px;transform:none;transition:opacity .3s}
+body.wide2 #hdr{right:0}
+#sec,#sec2{left:237px;top:142px;height:196px;opacity:0;z-index:2;pointer-events:none;transition:opacity .3s;transform-origin:50% 100%}
+#sec2{transition:opacity .28s}
+#sec.idle{animation:breathe 4.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{scale:1 1}50%{scale:1.004 1.009}}
+#lab{left:0;top:0;width:390px;height:640px;z-index:5;display:none;pointer-events:none}
+#backdrop{position:fixed;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.5);z-index:-1;display:none}
+body.wide #backdrop{display:block}
+body.wide #stage{overflow:visible}
+body.wide #sheet{left:402px;right:auto;width:380px;top:8px;bottom:8px;transform:none;transition:opacity .3s}
+body.wide #sheet.tall{top:8px}
 #shadow{left:270px;top:329px;width:64px;height:12px;background:radial-gradient(ellipse at center,rgba(40,28,18,.45),rgba(40,28,18,0) 70%);opacity:0;z-index:2;pointer-events:none;transition:opacity .3s}
 #tap{left:125px;top:150px;width:130px;height:190px;background:transparent;border:0;z-index:5;display:none}
 #bubble{left:12px;top:72px;width:162px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--wood);padding:10px 12px;z-index:7;display:none}
@@ -103,6 +123,7 @@ textarea:focus,input[type=text]:focus{border-color:var(--ink)}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--wood);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
+<img id="backdrop" alt="">
 <div id="mini"><div id="miniBox"><textarea id="miniIn" rows="1" aria-label="메모" placeholder="메모"></textarea><div id="miniMsg" role="status"></div><div id="miniList"></div></div>
 <button id="miniMore" aria-label="더 보기">⋯</button><div id="miniMenu"><button data-act="miniList">메모 보기</button><button data-act="miniFull">전체 화면</button><button data-act="miniLogin" id="miniLogin">연결</button></div></div>
 <div id="wrap"><div id="stage">
@@ -119,6 +140,8 @@ textarea:focus,input[type=text]:focus{border-color:var(--ink)}
   <img id="fg" class="abs" alt="">
   <img id="tube" class="abs" alt="" style="z-index:1;pointer-events:none;opacity:0;transition:opacity .3s">
   <div id="capsule" class="abs" style="z-index:1;pointer-events:none;display:none;width:12px;height:30px"><svg width="12" height="30" viewBox="0 0 12 30" aria-hidden="true"><rect x="1" y="3" width="10" height="24" rx="2" fill="rgba(235,240,245,.85)" stroke="#9FA6AC"/><rect x="3" y="7" width="6" height="16" fill="#F4EFE6"/><rect x="0" y="0" width="12" height="5" rx="1.5" fill="#B08A52"/><rect x="0" y="25" width="12" height="5" rx="1.5" fill="#B08A52"/></svg></div>
+  <img id="sec2" class="abs" alt="">
+  <canvas id="lab" class="abs" width="780" height="1280" aria-hidden="true"></canvas>
   <img id="oScreen" class="abs" src="img/screen-cal.png" alt="" style="left:116px;top:351px;width:156px;height:84px;z-index:3;pointer-events:none;display:none">
   <img id="oPlant" class="abs" alt="" style="z-index:3;pointer-events:none;display:none">
   <img id="oMug" class="abs" alt="" style="z-index:3;pointer-events:none;display:none">
@@ -156,6 +179,7 @@ const BG = { morning: 'img/m-closed.jpg', day: 'img/d-closed.jpg', evening: 'img
 const DOOR = { morning: 'img/m-open.jpg', day: 'img/d-open.jpg', evening: 'img/e-open.jpg' };
 const CFG = window.HUB_CONFIG || {};
 const TUBEIMG = { closed: 'img/tube-closed.png', open: 'img/tube-open.png' };
+const LABBG = { p: 'img/lab-p.jpg', w: 'img/lab-w.jpg' };
 const SHEET = {
   note: '15I5R-ZVgUCBkILKZ8kJmGXBVeVH0nb1PWql2yaqsCnE',
   work: '1z-NNOUfjjjWm_sBoijen6E8aVrPvcvOSXJBiPicJCjw',
@@ -226,6 +250,7 @@ function setLoginUI() { const b = $('login'); if (!b) return; b.style.display = 
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
 function login() {
   if (!CFG.clientId || CFG.clientId.startsWith('YOUR_')) return Promise.reject(new Error('config.js에 구글 클라이언트 ID를 넣어 주세요'));
+  try { if ($('memo') && $('memo').value.trim()) { localStorage.setItem('hubDraft', $('memo').value); localStorage.setItem('hubResumeNote', '1'); } } catch (e) {}
   const st = Math.random().toString(36).slice(2) + Date.now().toString(36);
   store.set('hubOauthState', st);
   const q = new URLSearchParams({ client_id: CFG.clientId, redirect_uri: REDIRECT, response_type: 'token', scope: 'https://www.googleapis.com/auth/spreadsheets openid email', include_granted_scopes: 'true', state: st });
@@ -240,7 +265,7 @@ function takeToken() {
   if (ok && h.get('access_token')) { token = { v: h.get('access_token'), exp: Date.now() + (Number(h.get('expires_in')) || 3600) * 1000 }; store.set('hubTok', token); }
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
   if (h.get('error')) setTimeout(() => toast('구글 연결이 취소됐어요'), 300);
-  else setTimeout(() => { setLoginUI(); loadStats(); }, 0);
+  else setTimeout(() => { setLoginUI(); loadStats(); try { if (localStorage.getItem('hubResumeNote') === '1') { localStorage.removeItem('hubResumeNote'); if (!document.body.classList.contains('mini')) { open('note'); toast('적던 메모를 되살렸어요. 이제 [수첩에 적기]를 누르면 돼요'); } } } catch (e) {} }, 400);
 }
 takeToken(); addEventListener('hashchange', takeToken);
 async function api(path, method = 'GET', body) {
@@ -337,7 +362,17 @@ const MENU = [
 ];
 $('btns').innerHTML = MENU.map(m => `<button class="mb" data-go="${m[0]}" style="border-top-color:${m[3]}"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="${m[3]}" stroke-width="1.6" aria-hidden="true"><path d="${m[4]}"/></svg><b>${m[1]}</b><small>${m[2]}</small></button>`).join('');
 
-function fit() { const s = Math.min(innerWidth / 390, innerHeight / 844); $('stage').style.transform = `scale(${s})`; $('wrap').style.width = 390 * s + 'px'; $('wrap').style.height = 844 * s + 'px'; }
+function fit() {
+  const ar = innerWidth / innerHeight;
+  const land = innerWidth >= 700 && ar > 1.05;
+  const wide = !land && innerWidth >= 600 && ar > 0.85;
+  document.body.classList.toggle('wide2', land); document.body.classList.toggle('wide', wide);
+  const lay = land ? 'w' : 'p';
+  if (lay !== LAYOUT && GEO) { LAYOUT = lay; applyLayout(); }
+  const W = land ? 1280 : wide ? 792 : 390, H = land ? 800 : 844;
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  $('stage').style.transform = `scale(${s})`; $('wrap').style.width = W * s + 'px'; $('wrap').style.height = H * s + 'px';
+}
 addEventListener('resize', fit); fit();
 
 function tick() {
@@ -356,6 +391,7 @@ function render() {
   const atDoor = !active || S.phase === 'enter' || S.phase === 'swap';
   const bgSrc = active && atDoor && who ? DOOR[tk] : BG[tk];
   if ($('bg').getAttribute('src') !== bgSrc) { $('bg').src = bgSrc; $('fg').src = bgSrc; }
+  if ($('backdrop').getAttribute('src') !== bgSrc) $('backdrop').src = bgSrc;
   const dim = active ? (tk === 'evening' ? 'brightness(.94)' : 'brightness(.85)') : 'none';
   $('bg').style.filter = dim; $('fg').style.filter = dim;
   $('hots').style.display = S.mode === 'idle' ? '' : 'none';
@@ -365,16 +401,14 @@ function render() {
   if (who && S.tube) {
     sec.style.opacity = 0; $('shadow').style.opacity = 0; $('tap').style.display = 'none';
     $('bubble').style.display = S.say ? 'block' : 'none'; $('bubble').style.borderLeftColor = '#B08A52';
-    $('bWho').textContent = '에어슈터 수신기'; $('bWho').style.color = '#8A6A3A'; $('bText').textContent = S.say;
+    $('bWho').textContent = 'AI 상황실'; $('bWho').style.color = '#1F7A86'; $('bubble').style.borderLeftColor = '#2BB3C0'; $('bText').textContent = S.say;
     if ($('bg').getAttribute('src') !== BG[tk]) { $('bg').src = BG[tk]; $('fg').src = BG[tk]; }
   } else if (who) {
     let pose = S.pose, say = S.say;
     if (S.tap >= 0) { pose = TAPS[who[2]][S.tap][0]; say = TAPS[who[2]][S.tap][1]; }
     const flip = pose < OLDN[who[2]] && (who[2] !== 'b' || pose === 1);
-    sec.src = IMG[who[2]][pose];
-    Object.assign(sec.style, atDoor ? { left: '226px', top: '126px', height: '212px' } : { left: '7px', top: '111px', height: '509px' });
-    sec.style.transform = flip ? 'scaleX(-1)' : 'none';
-    sec.style.opacity = S.phase === 'swap' ? 0 : 1;
+    setSec(IMG[who[2]][pose], atDoor ? GEO[LAYOUT].door : GEO[LAYOUT].desk, flip, S.phase === 'swap' || S.phase === 'bye-out' ? 0 : 1, S.mode + (atDoor ? ':door' : ':desk'));
+    sec.classList.toggle('idle', !atDoor && ['main', 'done', 'result', 'none'].includes(S.phase));
     $('shadow').style.opacity = S.phase === 'enter' ? 1 : 0;
     $('tap').style.display = atDoor ? 'none' : 'block';
     $('bubble').style.display = say ? 'block' : 'none';
@@ -382,9 +416,36 @@ function render() {
     $('bWho').textContent = who[0]; $('bWho').style.color = who[1];
     $('bText').textContent = say;
   } else {
-    sec.style.opacity = 0; $('shadow').style.opacity = 0; $('tap').style.display = 'none'; $('bubble').style.display = 'none';
+    sec.style.opacity = 0; $('sec2').style.opacity = 0; secKey = ''; sec.classList.remove('idle'); $('shadow').style.opacity = 0; $('tap').style.display = 'none'; $('bubble').style.display = 'none';
   }
 }
+let secKey = '';
+function setSec(src, pos, flip, target, key) {
+  const sec = $('sec'), old = $('sec2');
+  const changed = sec.getAttribute('src') !== src;
+  const sameSpot = key === secKey && sec.style.opacity !== '0';
+  if (changed && sameSpot && target > 0 && !rm) {
+    /* 같은 자리에서 포즈만 바뀌면 이전 그림을 겹쳐 두고 서서히 사라지게 */
+    old.src = sec.getAttribute('src'); old.style.cssText = sec.style.cssText; old.style.transition = 'none'; old.style.opacity = 1;
+    requestAnimationFrame(() => { old.style.transition = 'opacity .28s'; old.style.opacity = 0; });
+  } else if (!sameSpot) { old.style.opacity = 0; }
+  if (key !== secKey && key.endsWith(':desk') && secKey.endsWith(':door') && !rm) {
+    /* 문에서 책상 앞으로: 한 걸음 다가오듯 */
+    sec.animate([{ translate: '0 10px' }, { translate: '0 0' }], { duration: 420, easing: 'ease-out' });
+  }
+  if (key !== secKey && key.endsWith(':door') && !rm) sec.animate([{ translate: '-8px 0' }, { translate: '0 0' }], { duration: 380, easing: 'ease-out' });
+  Object.assign(sec.style, pos); sec.style.transform = flip ? 'scaleX(-1)' : 'none';
+  sec.dataset.target = target;
+  if (changed) {
+    /* 새 그림이 다 불러와질 때까지 숨겨서, 이전 비서가 잠깐 보이는 일이 없게 */
+    sec.style.transition = 'none'; sec.style.opacity = 0;
+    sec.onload = () => { sec.style.transition = ''; sec.style.opacity = sec.dataset.target; };
+    sec.src = src;
+    if (sec.complete && sec.naturalWidth) { sec.onload = null; requestAnimationFrame(() => { sec.style.transition = ''; sec.style.opacity = sec.dataset.target; }); }
+  } else sec.style.opacity = target;
+  secKey = key;
+}
+function preloadPoses() { try { Object.values(IMG).forEach(list => list.forEach(u => { const i = new Image(); i.src = u; })); } catch (e) {} }
 function setSheet(on, o = {}) {
   const sh = $('sheet');
   sh.classList.toggle('on', on);
@@ -410,24 +471,78 @@ function open(mode) {
 }
 function openTube(mode) {
   clearT(); stopBusy();
-  S = { ...S, mode, tube: true, phase: 'approach', tap: -1, pose: 0, say: '' };
-  setSheet(false); render();
-  const tb = $('tube'), cap = $('capsule');
-  if (!tb || !cap) { later(200, () => { if (mode === 'send') startSend(); else if (mode === 'brief') startBrief(); else startSearch(); }); return; }
-  const L = 140, W = 110, T = 40;  /* 사무실 가운데, 책상 뒤에 선 수신기 */
-  Object.assign(tb.style, { left: L + 'px', top: T + 'px', width: W + 'px', opacity: 1 }); tb.src = TUBEIMG.closed;
-  const ix = L + W * 265 / 543 - 6, iy = T + W * 1070 / 543 - 15;
-  S.say = '캡슐이 오고 있어요…'; render();
-  Object.assign(cap.style, { left: ix + 'px', top: iy + 'px', display: 'block', transition: 'none', transform: `translateY(${-(iy + 40)}px)`, opacity: .4 });
-  later(250, () => { cap.style.transition = rm ? 'none' : 'transform .7s cubic-bezier(.2,.6,.4,1), opacity .7s'; cap.style.transform = 'translateY(0)'; cap.style.opacity = 1; });
-  later(1000, () => { tb.src = TUBEIMG.open; tb.style.filter = 'brightness(1.08)'; S.say = '캡슐 도착! 내용을 꺼낼게요.'; render(); });
-  later(1700, () => { cap.style.display = 'none'; tb.src = TUBEIMG.closed; tb.style.filter = ''; });
-  later(2000, () => { S.phase = 'main'; if (mode === 'send') startSend(); else if (mode === 'brief') startBrief(); else startSearch(); });
+  S = { ...S, mode, tube: true, phase: 'approach', tap: -1, pose: 0, say: '캡슐이 오고 있어요…' };
+  setSheet(false); render(); labStart();
+  const cap = $('capsule');
+  const lc = $('lab'), lw = parseFloat(lc.style.width) || 390, lh = parseFloat(lc.style.height) || 640;
+  const cx = lw / 2 - 6, cy = lh * (LABWIDE ? .40 : .39) - 15;
+  Object.assign(cap.style, { left: cx + 'px', top: cy + 'px', zIndex: 6, display: 'block', transition: 'none', transform: `translateY(${-(cy + 40)}px)`, opacity: .5 });
+  later(200, () => { cap.style.transition = rm ? 'none' : 'transform .8s cubic-bezier(.2,.6,.4,1), opacity .8s'; cap.style.transform = 'translateY(0)'; cap.style.opacity = 1; });
+  later(1050, () => { LAB.flash = 1; cap.style.transition = 'opacity .4s, transform .4s'; cap.style.opacity = 0; cap.style.transform = 'translateY(0) scale(.4)'; S.say = '캡슐 수신 완료. 분석을 시작할게요.'; render(); });
+  later(1500, () => { cap.style.display = 'none'; });
+  later(1900, () => { S.phase = 'main'; if (mode === 'send') startSend(); else if (mode === 'brief') startBrief(); else startSearch(); });
+}
+/* 코드로 그리는 홀로그램 상황실 (그림 파일 없음) */
+const LAB = { on: false, t: 0, flash: 0, raf: 0, parts: [], img: {} };
+function labImg(k) { if (!LAB.img[k]) { const i = new Image(); i.src = LABBG[k]; LAB.img[k] = i; } return LAB.img[k]; }
+let LABWIDE = false;   /* 넓은 화면 배치에서 true */
+function labStart() {
+  const c = $('lab'); c.style.display = 'block'; LAB.on = true; LAB.t = 0;
+  const c0 = $('lab'); LAB.parts = Array.from({ length: 70 }, () => ({ x: Math.random() * c0.width, y: Math.random() * c0.height, v: .3 + Math.random() * .9, r: .6 + Math.random() * 1.6 }));
+  if (!LAB.raf) LAB.raf = requestAnimationFrame(labDraw);
+}
+function labStop() { LAB.on = false; $('lab').style.display = 'none'; if (LAB.raf) cancelAnimationFrame(LAB.raf); LAB.raf = 0; }
+function labDraw(ts) {
+  if (!LAB.on) { LAB.raf = 0; return; }
+  const c = $('lab'), g = c.getContext('2d'), W = c.width, H = c.height;
+  const pic = labImg(LABWIDE ? 'w' : 'p'), hasPic = pic.complete && pic.naturalWidth;
+  const fast = busyT ? 3 : 1; LAB.t += (rm ? 0 : 0.008 * fast);
+  const t = LAB.t, CX = W / 2, CY = hasPic ? H * (LABWIDE ? .40 : .39) : 470, SC = hasPic ? Math.min(W, H) / 780 * (LABWIDE ? 1.15 : 1) : 1;
+  const done = ['done', 'result'].includes(S.phase);
+  const C1 = done ? '120,230,170' : '92,225,230', C2 = '185,154,120';
+  g.clearRect(0, 0, W, H);
+  if (hasPic) {
+    const r = Math.max(W / pic.naturalWidth, H / pic.naturalHeight), iw = pic.naturalWidth * r, ih = pic.naturalHeight * r;
+    g.drawImage(pic, (W - iw) / 2, (H - ih) / 2, iw, ih);
+    const vg = g.createRadialGradient(CX, CY, 60, CX, CY, Math.max(W, H) * .8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,4,10,.45)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  } else { const bg = g.createRadialGradient(CX, CY, 40, CX, CY, 900); bg.addColorStop(0, '#0E1C2E'); bg.addColorStop(1, '#03060C'); g.fillStyle = bg; g.fillRect(0, 0, W, H); }
+  /* 바닥 격자 */
+  if (!hasPic) { g.strokeStyle = `rgba(${C1},.10)`; g.lineWidth = 1; }
+  if (!hasPic) for (let i = -12; i <= 12; i++) { g.beginPath(); g.moveTo(CX + i * 18, 860); g.lineTo(CX + i * 120, H); g.stroke(); }
+  if (!hasPic) for (let k = 0; k < 10; k++) { const y = 860 + Math.pow(k / 10, 1.8) * 420 + ((t * 40) % 42) * (k / 10); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  /* 입자 */
+  for (const p of LAB.parts) { p.y -= p.v * fast * (rm ? 0 : 1); if (p.y < 0) { p.y = H; p.x = Math.random() * W; } g.fillStyle = `rgba(${C1},${.15 + p.r * .12})`; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
+  /* 코어 링 */
+  g.save(); g.translate(CX, CY); g.scale(SC, SC); g.shadowColor = `rgba(${C1},.8)`; g.shadowBlur = 18;
+  const ring = (r, w, a0, span, sp, col, al) => { g.strokeStyle = `rgba(${col},${al})`; g.lineWidth = w; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(0, 0, r, a0 + t * sp + k * Math.PI / 2, a0 + t * sp + k * Math.PI / 2 + span); g.stroke(); } };
+  ring(210, 3, 0, 1.1, .6, C1, .55); ring(180, 1.5, .4, 1.4, -1.1, C1, .4); ring(150, 6, 1, .5, 1.6, C2, .55); ring(118, 2, 0, 1.3, -2.2, C1, .7);
+  g.strokeStyle = `rgba(${C1},.25)`; g.lineWidth = 1; for (let k = 0; k < 72; k++) { const a = k / 72 * Math.PI * 2 + t * .2; const r1 = 232, r2 = k % 6 ? 238 : 248; g.beginPath(); g.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); g.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); g.stroke(); }
+  const pulse = 1 + Math.sin(t * 6) * .05 + LAB.flash * .6;
+  const core = g.createRadialGradient(0, 0, 4, 0, 0, 90 * pulse); core.addColorStop(0, `rgba(255,255,255,${.9})`); core.addColorStop(.25, `rgba(${C1},.75)`); core.addColorStop(1, `rgba(${C1},0)`);
+  g.fillStyle = core; g.beginPath(); g.arc(0, 0, 90 * pulse, 0, 7); g.fill();
+  g.restore();
+  LAB.flash = Math.max(0, LAB.flash - .02);
+  /* 수신 관 (위에서 코어로) */
+  g.strokeStyle = `rgba(${C1},.35)`; g.lineWidth = 2; g.beginPath(); g.moveTo(CX - 14 * SC, 0); g.lineTo(CX - 14 * SC, CY - 120 * SC); g.moveTo(CX + 14 * SC, 0); g.lineTo(CX + 14 * SC, CY - 120 * SC); g.stroke();
+  /* 양옆 데이터 패널 */
+  const panel = (x, y, w, h, seed) => {
+    const yy = y + Math.sin(t * 2 + seed) * 6;
+    g.fillStyle = `rgba(${C1},.06)`; g.strokeStyle = `rgba(${C1},.45)`; g.lineWidth = 1.5; g.fillRect(x, yy, w, h); g.strokeRect(x, yy, w, h);
+    g.beginPath(); for (let i = 0; i <= 20; i++) { const px = x + 10 + i * (w - 20) / 20, py = yy + h * .6 - Math.abs(Math.sin(i * .7 + t * 3 * fast + seed)) * h * .4; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
+    g.fillStyle = `rgba(${C2},.7)`; for (let i = 0; i < 3; i++) g.fillRect(x + 10, yy + h - 18 - i * 9, (w - 20) * (.3 + .6 * Math.abs(Math.sin(t * 1.5 + i + seed))), 4);
+  };
+  if (!hasPic) { panel(24, 300, 150, 110, 1); panel(24, 450, 150, 110, 2.5); panel(606, 300, 150, 110, 4); panel(606, 450, 150, 110, 5.5); }
+  g.fillStyle = `rgba(${C1},.75)`; g.font = '600 22px "IBM Plex Mono", monospace'; g.textAlign = 'center';
+  const TY = CY + 320 * SC; g.font = `600 ${Math.round(22 * SC)}px "IBM Plex Mono", monospace`;
+  g.fillText('NAGATN  AI  OPERATIONS', CX, TY);
+  g.font = `500 ${Math.round(17 * SC)}px "IBM Plex Mono", monospace`; g.fillStyle = `rgba(${C1},.6)`;
+  g.fillText(busyT ? 'PROCESSING ' + '.'.repeat(1 + Math.floor(t * 8) % 3) : done ? 'COMPLETE' : 'STANDBY', CX, TY + 32 * SC);
+  LAB.raf = requestAnimationFrame(labDraw);
 }
 function firstToday(mode) { try { const k = 'hubFirst_' + mode, t = ymd(new Date()); if (localStorage.getItem(k) === t) return false; localStorage.setItem(k, t); return true; } catch (e) { return false; } }
 function closeAll() {
   clearT(); stopBusy(); releaseLocks();
-  if (S.tube) { S.tube = false; const tb = $('tube'); if (tb) tb.style.opacity = 0; }
+  if (S.tube) { S.tube = false; const tb = $('tube'); if (tb) tb.style.opacity = 0; labStop(); }
   const w = WHO[S.mode];
   if (w && ['main', 'done', 'result', 'none', 'think', 'work'].includes(S.phase) && NP[w[2]].farewell != null) {
     setSheet(false); S.pose = NP[w[2]].farewell; S.say = '또 불러 주세요!'; S.tap = -1; S.phase = 'bye'; render();
@@ -475,6 +590,7 @@ async function showNote() {
       <div id="memoList"><button class="b2" data-act="memoList" style="margin:10px 12px;width:calc(100% - 24px)">메모 보기</button></div>`,
     foot: ''
   });
+  try { const d = localStorage.getItem('hubDraft'); if (d && $('memo')) $('memo').value = d; } catch (e) {}
 }
 async function loadMemoList() {
   $('memoList').innerHTML = '<div class="empty"><span class="spin"></span>메모를 불러오는 중…</div>';
@@ -496,7 +612,7 @@ async function saveMemo() {
   try {
     const d = new Date();
     await append(SHEET.note, '메모!A1', [[(crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), iso(d), t, S.cat === '자동' ? '' : S.cat, '대기', '', '']]);
-    $('memo').value = ''; toast('수첩에 적었어요'); if ($('memoList') && !$('memoList').querySelector('[data-act=memoList]')) loadMemoList(); loadStats();
+    $('memo').value = ''; try { localStorage.removeItem('hubDraft'); } catch (er) {} toast('수첩에 적었어요'); if ($('memoList') && !$('memoList').querySelector('[data-act=memoList]')) loadMemoList(); loadStats();
   } catch (e) { toast('적지 못했어요: ' + errText(e)); }
   btn.disabled = false; btn.textContent = '수첩에 적기';
 }
@@ -993,11 +1109,14 @@ function showDoor() {
 }
 
 /* ---------- 사무실 소품 그림 (화분·머그·포스트잇·노트북 화면) ---------- */
-const PROP = { 'plant-0': [25, 454, 39], 'plant-1': [25, 446, 38], 'plant-2': [19, 431, 46], 'plant-3': [10, 409, 68], 'plant-4': [4, 403, 78], 'plant-5': [7, 403, 76], 'plant-wilt': [17, 421, 59], 'mug-0': [350, 405, 76], 'mug-1': [350, 370, 76], 'mug-2': [350, 400, 76] };
-const NOTE_POS = [[160, 168, 4], [176, 186, -5], [112, 205, 3], [140, 176, -3]];
+const PROP_P = { 'plant-0': [25, 454, 39], 'plant-1': [25, 446, 38], 'plant-2': [19, 431, 46], 'plant-3': [10, 409, 68], 'plant-4': [4, 403, 78], 'plant-5': [7, 403, 76], 'plant-wilt': [17, 421, 59], 'mug-0': [350, 405, 76], 'mug-1': [350, 370, 76], 'mug-2': [350, 400, 76] };
+const NOTE_POS_P = [[160, 168, 4], [176, 186, -5], [112, 205, 3], [140, 176, -3]];
+const PROP_W = {"plant-0": [382, 597, 56], "plant-1": [383, 585, 55], "plant-2": [375, 565, 66], "plant-3": [362, 533, 97], "plant-4": [353, 524, 113], "plant-5": [357, 524, 110], "plant-wilt": [371, 550, 85], "mug-0": [1079, 559, 125], "mug-1": [1079, 501, 124], "mug-2": [1079, 551, 125]};
+const NOTE_POS_W = [[540, 198, 4], [556, 226, -5], [436, 262, 3], [500, 208, -3]];
+let PROP = PROP_P, NOTE_POS = NOTE_POS_P, NOTE_W = 17, lastWait = 0;
 function plantStage(n, any) { if (!n) return any ? 'plant-wilt' : 'plant-0'; return 'plant-' + (n >= 30 ? 5 : n >= 14 ? 4 : n >= 7 ? 3 : n >= 3 ? 2 : 1); }
 const mugStage = tot => tot <= 0 ? 'mug-0' : tot < 400 ? 'mug-1' : 'mug-2';
-function setProp(id, name) { const el = $(id), p = PROP[name]; if (!p) return; el.src = `img/${name}.png`; Object.assign(el.style, { left: p[0] + 'px', top: p[1] + 'px', width: p[2] + 'px', display: 'block' }); }
+function setProp(id, name) { const el = $(id), p = PROP[name]; if (!p) return; el.dataset.name = name; el.src = `img/${name}.png`; Object.assign(el.style, { left: p[0] + 'px', top: p[1] + 'px', width: p[2] + 'px', display: 'block' }); }
 function propTone() { const tk = timeKey(); const f = tk === 'evening' ? 'brightness(.8) sepia(.2)' : tk === 'morning' ? 'brightness(.96) sepia(.06)' : 'none'; ['oPlant', 'oMug', 'oNotes'].forEach(i => $(i).style.filter = f); }
 async function loadProps() {
   if (!valid()) return;
@@ -1016,8 +1135,7 @@ async function loadProps() {
     while (days.has(ymd(addDays(d, -(start + n))))) n++;
     setProp('oPlant', plantStage(n, days.size > 0));
     setProp('oMug', mugStage(caf));
-    const wait = Math.min(4, memo.filter(r => r[4] === '대기').length);
-    $('oNotes').innerHTML = NOTE_POS.slice(0, wait).map((p, i) => `<img src="img/note-${i % 3}.png" alt="" style="position:absolute;left:${p[0]}px;top:${p[1]}px;width:17px;transform:rotate(${p[2]}deg)">`).join('');
+    lastWait = Math.min(4, memo.filter(r => r[4] === '대기').length); drawNotes();
     $('oScreen').style.display = events.some(r => !r[13] && String(r[3] || '').slice(0, 10) === today) ? 'block' : 'none';
     propTone();
   } catch (e) {}
@@ -1051,7 +1169,7 @@ function unlockPose(mode) {
 
 /* ---------- 에어슈터: Claude 아티팩트로 보내기 ---------- */
 const ARTIFACT = CFG.artifactUrl || 'https://claude.ai/artifact/B6W5PvDHNp789b5e5q2TJJ';
-const TUBE = { left: 286, top: 70, width: 92 };   /* 비서 오른쪽 뒤, 책상 뒤에 선 스탠드 */
+let TUBE = { left: 286, top: 70, width: 92 };   /* 비서 오른쪽 뒤, 책상 뒤에 선 스탠드 */
 async function shoot() {
   const mode = S.mode, w = WHO[mode]; if (!w || S.phase === 'shoot') return;
   clearT(); stopBusy(); setSheet(false);
@@ -1063,7 +1181,7 @@ async function shoot() {
   /* 투입구 위치: 스탠드 그림의 앞면 구멍 (543x2172 중 x 265, y 1070) */
   const ix = TUBE.left + TUBE.width * 265 / 543 - 6, iy = TUBE.top + TUBE.width * 1070 / 543 - 15;
   later(700, () => { tube.src = TUBEIMG.open; tube.style.filter = 'brightness(1.08)'; });
-  later(1100, () => { Object.assign(cap.style, { left: ix + 'px', top: iy + 'px', display: 'block', transition: 'none', transform: 'translateY(0)', opacity: 1 }); });
+  later(1100, () => { Object.assign(cap.style, { left: ix + 'px', top: iy + 'px', zIndex: 1, display: 'block', transition: 'none', transform: 'translateY(0)', opacity: 1 }); S.pose = 0; S.say = '쏙! 넣었어요.'; S.tap = -1; render(); });
   later(1350, () => { cap.style.transition = rm ? 'none' : 'transform .7s cubic-bezier(.5,0,.9,.4), opacity .7s'; cap.style.transform = `translateY(${-(iy + 40)}px)`; cap.style.opacity = .3; });
   later(2100, () => { cap.style.display = 'none'; tube.src = TUBEIMG.closed; tube.style.filter = ''; say(pz('approval', 0), '보냈어요. Claude 화면에서 이어서 할게요.'); });
   later(2900, () => { tube.style.opacity = 0; S.mode = 'idle'; S.phase = ''; render(); location.href = ARTIFACT + '#' + mode; });
@@ -1075,6 +1193,7 @@ function enterMini() {
   const ic = document.querySelector('link[rel=icon]'); if (ic) ic.href = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#BDBDBD"/></svg>');
   $('miniLogin').style.display = valid() ? 'none' : '';
   $('miniIn').placeholder = valid() ? '메모' : '메모 (⋯ → 연결 먼저)';
+  try { const d = localStorage.getItem('hubMiniDraft'); if (d && !$('miniIn').value) $('miniIn').value = d; } catch (e) {}
   setTimeout(() => $('miniIn').focus(), 50);
 }
 function leaveMini() { document.body.classList.remove('mini'); document.title = 'Nagatn Hub'; try { history.replaceState(null, '', location.pathname); } catch (e) {} const ic = document.querySelector('link[rel=icon]'); if (ic) ic.href = 'img/icon-192.png'; }
@@ -1083,7 +1202,7 @@ async function miniSave() {
   const el = $('miniIn'), t = el.value.trim(); if (!t) return;
   if (!valid()) return miniMsg('연결이 필요해요 (⋯ → 연결)');
   el.disabled = true;
-  try { await append(SHEET.note, '메모!A1', [[(crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), iso(new Date()), t, '', '대기', '', '']]); el.value = ''; miniMsg('저장됨'); if ($('miniList').dataset.on === '1') loadMemoList(); }
+  try { await append(SHEET.note, '메모!A1', [[(crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), iso(new Date()), t, '', '대기', '', '']]); el.value = ''; try { localStorage.removeItem('hubMiniDraft'); } catch (e) {} miniMsg('저장됨'); if ($('miniList').dataset.on === '1') loadMemoList(); }
   catch (e) { miniMsg('저장 못 함: ' + errText(e)); }
   el.disabled = false; el.focus();
 }
@@ -1096,6 +1215,44 @@ async function miniList() {
   await loadMemoList();
 }
 setProp('oMug', 'mug-0');
+
+function drawNotes() { $('oNotes').innerHTML = NOTE_POS.slice(0, lastWait).map((p, i) => `<img src="img/note-${i % 3}.png" alt="" style="position:absolute;left:${p[0]}px;top:${p[1]}px;width:${NOTE_W}px;transform:rotate(${p[2]}deg)">`).join(''); }
+
+/* ---------- 화면 배치: 세로(p) / 가로 넓은 화면(w) ---------- */
+var GEO = {
+  p: { door: { left: '226px', top: '126px', height: '212px' }, desk: { left: '7px', top: '111px', height: '509px' },
+       clip: 'polygon(0 278px,96px 278px,96px 408px,109px 408px,109px 344px,278px 344px,278px 408px,308px 408px,308px 352px,390px 352px,390px 640px,0 640px)',
+       shadow: [270, 329, 64], tap: [125, 150, 130, 190], bubble: [12, 72, 162], screen: [116, 351, 156, 84], shoot: [350, 64],
+       hots: { hLaptop: [112, 345, 162, 128], hMug: [346, 388, 44, 84], hPlant: [0, 400, 92, 95], hCork: [95, 155, 108, 62], hDoor: [268, 108, 92, 236] },
+       tube: { left: 286, top: 70, width: 92 }, lab: [390, 640, 780, 1280], notes: NOTE_POS_P, noteW: 17, prop: PROP_P,
+       bg: { morning: 'img/m-closed.jpg', day: 'img/d-closed.jpg', evening: 'img/e-closed.jpg' }, door2: { morning: 'img/m-open.jpg', day: 'img/d-open.jpg', evening: 'img/e-open.jpg' } },
+  w: { door: { left: '852px', top: '156px', height: '285px' }, desk: { left: '59px', top: '0px', height: '950px' },
+       clip: 'polygon(0 360px,212px 360px,212px 482px,312px 482px,312px 558px,515px 558px,515px 480px,770px 480px,770px 558px,1280px 558px,1280px 720px,0 720px)',
+       shadow: [920, 432, 72], tap: [150, 80, 450, 470], bubble: [640, 76, 220], screen: [521, 488, 242, 136], shoot: [826, 66],
+       hots: { hLaptop: [515, 480, 255, 210], hMug: [1080, 545, 125, 125], hPlant: [330, 520, 160, 140], hCork: [418, 186, 168, 104], hDoor: [868, 126, 174, 316] },
+       tube: { left: 588, top: -61, width: 171 }, lab: [1280, 720, 1920, 1080], notes: NOTE_POS_W, noteW: 22, prop: PROP_W,
+       bg: { morning: 'img/w-m-closed.jpg', day: 'img/w-d-closed.jpg', evening: 'img/w-e-closed.jpg' }, door2: { morning: 'img/w-m-open.jpg', day: 'img/w-d-open.jpg', evening: 'img/w-e-open.jpg' } }
+};
+var LAYOUT = 'p';
+const px = v => v + 'px';
+function applyLayout() {
+  if (!GEO) return;
+  const g = GEO[LAYOUT]; LABWIDE = LAYOUT === 'w';
+  Object.assign(BG, g.bg); Object.assign(DOOR, g.door2);
+  $('fg').style.clipPath = g.clip;
+  Object.assign($('shadow').style, { left: px(g.shadow[0]), top: px(g.shadow[1]), width: px(g.shadow[2]) });
+  Object.assign($('tap').style, { left: px(g.tap[0]), top: px(g.tap[1]), width: px(g.tap[2]), height: px(g.tap[3]) });
+  Object.assign($('bubble').style, { left: px(g.bubble[0]), top: px(g.bubble[1]), width: px(g.bubble[2]) });
+  Object.assign($('oScreen').style, { left: px(g.screen[0]), top: px(g.screen[1]), width: px(g.screen[2]), height: px(g.screen[3]) });
+  Object.assign($('shoot').style, { left: px(g.shoot[0]), top: px(g.shoot[1]) });
+  Object.entries(g.hots).forEach(([id, r]) => Object.assign($(id).style, { left: px(r[0]), top: px(r[1]), width: px(r[2]), height: px(r[3]) }));
+  TUBE = g.tube; PROP = g.prop; NOTE_POS = g.notes; NOTE_W = g.noteW;
+  const lc = $('lab'); lc.style.width = px(g.lab[0]); lc.style.height = px(g.lab[1]); lc.width = g.lab[2]; lc.height = g.lab[3];
+  ['oPlant', 'oMug'].forEach(id => { const n = $(id).dataset.name; if (n) setProp(id, n); });
+  drawNotes();
+  $('bg').removeAttribute('src'); render();
+}
+fit();
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
@@ -1136,10 +1293,12 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'sform') { e.preventDefault(); runSearch($('q').value.trim()); }
   if (e.target.id === 'qform') { e.preventDefault(); const v = $('bq').value; if (v.trim()) askBrief(v); }
 });
+document.addEventListener('input', e => { if (e.target.id === 'memo' || e.target.id === 'miniIn') { try { localStorage.setItem(e.target.id === 'memo' ? 'hubDraft' : 'hubMiniDraft', e.target.value); } catch (er) {} } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'miniIn' && !e.shiftKey && !e.isComposing) { e.preventDefault(); miniSave(); return; } if (e.key === 'Enter' && e.target.id === 'memo' && !e.shiftKey && !e.isComposing) { e.preventDefault(); saveMemo(); } });
 
 render();
 setTimeout(() => { loadStats(); loadPrefs(); }, 300);
+setTimeout(preloadPoses, 1200);
 /* 깃허브 앱의 문에서 부르면 주소 끝(#brief 등)으로 해당 비서가 바로 들어와요 */
 function route() { const h = (location.hash || '').slice(1); if (['note', 'send', 'brief', 'search'].includes(h)) { setTimeout(() => h === 'note' ? open(h) : openTube(h), 250); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
 if (/debug/.test(location.search)) window.__hub = { get S() { return S; }, set(o) { Object.assign(S, o); render(); }, NP, IMG, shoot, setProp };
