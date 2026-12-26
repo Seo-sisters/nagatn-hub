@@ -1,11 +1,13 @@
-// 화면 파일과 그림만 저장해 두고, 시트 데이터는 항상 새로 받아옵니다.
-const CACHE = 'nagatn-hub-v9';
-const FILES = ["./", "./index.html", "./config.js", "./manifest.json", "./img/d-closed.jpg", "./img/d-open.jpg", "./img/e-closed.jpg", "./img/e-open.jpg", "./img/icon-192.png", "./img/icon-512.png", "./img/lab-p.jpg", "./img/lab-w.jpg", "./img/leather.jpg", "./img/logo.png", "./img/m-closed.jpg", "./img/m-open.jpg", "./img/mug-0.png", "./img/mug-1.png", "./img/mug-2.png", "./img/note-0.png", "./img/note-1.png", "./img/note-2.png", "./img/plant-0.png", "./img/plant-1.png", "./img/plant-2.png", "./img/plant-3.png", "./img/plant-4.png", "./img/plant-5.png", "./img/plant-wilt.png", "./img/pose/b-0.png", "./img/pose/b-1.png", "./img/pose/b-2.png", "./img/pose/b-3.png", "./img/pose/b-4.png", "./img/pose/b-5.png", "./img/pose/b-6.png", "./img/pose/b-7.png", "./img/pose/b-applause.png", "./img/pose/b-capsule.png", "./img/pose/b-cheer.png", "./img/pose/b-coffee.png", "./img/pose/b-encouraging.png", "./img/pose/b-farewell.png", "./img/pose/b-idea.png", "./img/pose/b-phone.png", "./img/pose/b-presentation.png", "./img/pose/b-stretch.png", "./img/pose/b-surprise.png", "./img/pose/b-time.png", "./img/pose/b-urgent.png", "./img/pose/b-writing.png", "./img/pose/o-0.png", "./img/pose/o-1.png", "./img/pose/o-2.png", "./img/pose/o-3.png", "./img/pose/o-4.png", "./img/pose/o-5.png", "./img/pose/o-6.png", "./img/pose/o-7.png", "./img/pose/o-8.png", "./img/pose/o-approval.png", "./img/pose/o-capsule.png", "./img/pose/o-checklist.png", "./img/pose/o-coffee.png", "./img/pose/o-farewell.png", "./img/pose/o-glasses.png", "./img/pose/o-handoff.png", "./img/pose/o-idea.png", "./img/pose/o-phone.png", "./img/pose/o-stretch.png", "./img/pose/o-surprise.png", "./img/pose/o-watch.png", "./img/pose/s-0.png", "./img/pose/s-1.png", "./img/pose/s-2.png", "./img/pose/s-3.png", "./img/pose/s-4.png", "./img/pose/s-5.png", "./img/pose/s-capsule.png", "./img/pose/s-coffee.png", "./img/pose/s-farewell.png", "./img/pose/s-folders.png", "./img/pose/s-glasses.png", "./img/pose/s-handing.png", "./img/pose/s-inspect.png", "./img/pose/s-lightbulb.png", "./img/pose/s-magnifier.png", "./img/pose/s-read_book.png", "./img/pose/s-sneeze.png", "./img/pose/s-stretch.png", "./img/screen-cal.png", "./img/tube-closed.png", "./img/tube-open.png", "./img/w-d-closed.jpg", "./img/w-d-open.jpg", "./img/w-e-closed.jpg", "./img/w-e-open.jpg", "./img/w-m-closed.jpg", "./img/w-m-open.jpg"];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
+// 화면 파일과 3D 라이브러리만 저장해 두고, 시트 데이터는 항상 새로 받아옵니다.
+const CACHE = 'nagatn-hub-v10';
+const FILES = ['./', './index.html', './config.js', './manifest.json', './icon-192.png', './icon-512.png'];
+const LIB = 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js';
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all([...FILES, LIB].map(f => c.add(f).catch(() => {}))))); self.skipWaiting(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('nagatn-hub-') && k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url);
-  if (u.origin !== location.origin || e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET') return;
+  if (e.request.url === LIB) { e.respondWith(caches.match(LIB).then(r => r || fetch(e.request))); return; }
+  if (new URL(e.request.url).origin !== location.origin) return;
   // 화면 파일은 새 버전 우선, 실패하면 저장본
-  e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(cc => cc.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(cc => cc.put(e.request, c)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
