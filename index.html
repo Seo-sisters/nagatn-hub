@@ -74,9 +74,12 @@ body.wide2 #hdr{right:0}
 #sec2{transition:opacity .28s}
 #sec.idle{animation:breathe 4.6s ease-in-out infinite}
 @keyframes breathe{0%,100%{scale:1 1}50%{scale:1.004 1.009}}
+#backApp{z-index:7;left:12px;top:64px;height:34px;padding:0 12px;border:1px solid rgba(92,225,230,.6);background:rgba(4,16,26,.75);color:#BFF4F6;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer}
+#backApp.done{background:#2BB3C0;color:#04101A;border-color:#2BB3C0}
 #lab{left:0;top:0;width:390px;height:640px;z-index:5;display:none;pointer-events:none}
 #backdrop{position:fixed;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.5);z-index:-1;display:none}
-body.wide #backdrop{display:block}
+body.wide #backdrop,body.wide2 #backdrop{display:block}
+html{background:#1f1b17}body{background:transparent}
 body.wide #stage{overflow:visible}
 body.wide #sheet{left:402px;right:auto;width:380px;top:8px;bottom:8px;transform:none;transition:opacity .3s}
 body.wide #sheet.tall{top:8px}
@@ -141,6 +144,7 @@ textarea:focus,input[type=text]:focus{border-color:var(--ink)}
   <img id="tube" class="abs" alt="" style="z-index:1;pointer-events:none;opacity:0;transition:opacity .3s">
   <div id="capsule" class="abs" style="z-index:1;pointer-events:none;display:none;width:12px;height:30px"><svg width="12" height="30" viewBox="0 0 12 30" aria-hidden="true"><rect x="1" y="3" width="10" height="24" rx="2" fill="rgba(235,240,245,.85)" stroke="#9FA6AC"/><rect x="3" y="7" width="6" height="16" fill="#F4EFE6"/><rect x="0" y="0" width="12" height="5" rx="1.5" fill="#B08A52"/><rect x="0" y="25" width="12" height="5" rx="1.5" fill="#B08A52"/></svg></div>
   <img id="sec2" class="abs" alt="">
+  <button id="backApp" class="abs" data-act="backApp" style="display:none">← 앱으로 돌아가기</button>
   <canvas id="lab" class="abs" width="780" height="1280" aria-hidden="true"></canvas>
   <img id="oScreen" class="abs" src="img/screen-cal.png" alt="" style="left:116px;top:351px;width:156px;height:84px;z-index:3;pointer-events:none;display:none">
   <img id="oPlant" class="abs" alt="" style="z-index:3;pointer-events:none;display:none">
@@ -180,6 +184,7 @@ const DOOR = { morning: 'img/m-open.jpg', day: 'img/d-open.jpg', evening: 'img/e
 const CFG = window.HUB_CONFIG || {};
 const TUBEIMG = { closed: 'img/tube-closed.png', open: 'img/tube-open.png' };
 const LABBG = { p: 'img/lab-p.jpg', w: 'img/lab-w.jpg' };
+const APP_URL = location.origin + location.pathname.replace(/index\.html$/, '') + '#back';
 const SHEET = {
   note: '15I5R-ZVgUCBkILKZ8kJmGXBVeVH0nb1PWql2yaqsCnE',
   work: '1z-NNOUfjjjWm_sBoijen6E8aVrPvcvOSXJBiPicJCjw',
@@ -364,8 +369,8 @@ $('btns').innerHTML = MENU.map(m => `<button class="mb" data-go="${m[0]}" style=
 
 function fit() {
   const ar = innerWidth / innerHeight;
-  const land = innerWidth >= 700 && ar > 1.05;
-  const wide = !land && innerWidth >= 600 && ar > 0.85;
+  const land = innerWidth >= 700 && ar > 0.78;   /* PC·폴드 펼침은 가로 사무실 */
+  const wide = !land && innerWidth >= 600 && ar > 0.7;
   document.body.classList.toggle('wide2', land); document.body.classList.toggle('wide', wide);
   const lay = land ? 'w' : 'p';
   if (lay !== LAYOUT && GEO) { LAYOUT = lay; applyLayout(); }
@@ -396,8 +401,11 @@ function render() {
   $('bg').style.filter = dim; $('fg').style.filter = dim;
   $('hots').style.display = S.mode === 'idle' ? '' : 'none';
   $('shoot').style.display = ['send', 'brief', 'search'].includes(S.mode) && !S.tube && !['enter', 'swap', 'bye', 'shoot'].includes(S.phase) ? 'flex' : 'none';
+  { const k = S.mode === 'send' ? 'cap' : 'link', sb = $('shoot'); if (sb.dataset.k !== k) { sb.dataset.k = k; sb.setAttribute('aria-label', k === 'cap' ? 'Claude로 보내기' : 'AI 상황실 연결'); sb.title = sb.getAttribute('aria-label'); sb.innerHTML = k === 'cap' ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B08A52" stroke-width="1.8" aria-hidden="true"><rect x="8" y="9" width="8" height="12" rx="2"/><path d="M12 6V2M9 4l3-3 3 3"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F7A86" stroke-width="1.8" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>'; } }
   if (active) ['oPlant', 'oMug', 'oNotes', 'oScreen', 'tube'].forEach(i => $(i).style.filter = dim); else { $('oScreen').style.filter = ''; propTone(); }
   const sec = $('sec');
+  $('backApp').style.display = S.tube ? '' : 'none';
+  $('backApp').classList.toggle('done', !!S.tube && ['done', 'result'].includes(S.phase));
   if (who && S.tube) {
     sec.style.opacity = 0; $('shadow').style.opacity = 0; $('tap').style.display = 'none';
     $('bubble').style.display = S.say ? 'block' : 'none'; $('bubble').style.borderLeftColor = '#B08A52';
@@ -471,8 +479,15 @@ function open(mode) {
 }
 function openTube(mode) {
   clearT(); stopBusy();
-  S = { ...S, mode, tube: true, phase: 'approach', tap: -1, pose: 0, say: '캡슐이 오고 있어요…' };
+  S = { ...S, mode, tube: true, phase: 'approach', tap: -1, pose: 0, say: mode === 'send' ? '캡슐이 오고 있어요…' : '사무실과 연결하는 중이에요…' };
   setSheet(false); render(); labStart();
+  if (mode !== 'send') {
+    LAB.link = 0;
+    later(300, () => { LAB.link = 1; });
+    later(1200, () => { LAB.flash = 1; S.say = mode === 'brief' ? '연결됐어요. 브리핑을 준비할게요.' : '연결됐어요. 무엇을 찾을까요?'; render(); });
+    later(1800, () => { S.phase = 'main'; if (mode === 'brief') startBrief(); else startSearch(); });
+    return;
+  }
   const cap = $('capsule');
   const lc = $('lab'), lw = parseFloat(lc.style.width) || 390, lh = parseFloat(lc.style.height) || 640;
   const cx = lw / 2 - 6, cy = lh * (LABWIDE ? .40 : .39) - 15;
@@ -522,6 +537,12 @@ function labDraw(ts) {
   g.fillStyle = core; g.beginPath(); g.arc(0, 0, 90 * pulse, 0, 7); g.fill();
   g.restore();
   LAB.flash = Math.max(0, LAB.flash - .02);
+  if (LAB.link) { /* 접속 연결: 바깥에서 코어로 모이는 빛줄기 */
+    LAB.linkT = (LAB.linkT || 0) + .02; const k = Math.min(1, LAB.linkT);
+    g.save(); g.strokeStyle = `rgba(${C1},${.5 * (1 - Math.max(0, LAB.linkT - 1))})`; g.lineWidth = 2 * SC;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t; const r0 = Math.max(W, H) * .7 * (1 - k) + 110 * SC; g.beginPath(); g.moveTo(CX + Math.cos(a) * r0, CY + Math.sin(a) * r0); g.lineTo(CX + Math.cos(a) * (r0 + 60 * SC), CY + Math.sin(a) * (r0 + 60 * SC)); g.stroke(); }
+    g.restore(); if (LAB.linkT > 2) { LAB.link = 0; LAB.linkT = 0; }
+  }
   /* 수신 관 (위에서 코어로) */
   g.strokeStyle = `rgba(${C1},.35)`; g.lineWidth = 2; g.beginPath(); g.moveTo(CX - 14 * SC, 0); g.lineTo(CX - 14 * SC, CY - 120 * SC); g.moveTo(CX + 14 * SC, 0); g.lineTo(CX + 14 * SC, CY - 120 * SC); g.stroke();
   /* 양옆 데이터 패널 */
@@ -642,25 +663,14 @@ function drawMemoPick() {
       '<div class="note">[정리하기]를 누르면 Claude가 메모를 앱별로 나눠요. 나눈 결과를 보고 보낼지 정할 수 있어요.</div>',
     foot: '<button class="b2" data-act="close">닫기</button><button class="b1" data-act="classify" style="background:var(--sage)">정리하기</button>' });
 }
-async function classifySend() {
-  const memos = S.memos || []; if (!memos.length) return;
-  S.phase = 'work'; setSheet(false);
-  try {
-    /* 다른 기기가 같은 메모를 보내지 않게 잠그기 */
-    const now0 = iso(new Date()); S.locked = [];
-    for (const m of memos) { if (await setMemo(m.id, ['전송중', '잠금:' + DEVICE, now0])) S.locked.push(m.id); }
-    if (memos.length >= 10) { say(pz('surprise', 4), `${memos.length}건이나 모였네요! 금방 나눠 볼게요.`); await new Promise(r => later(1200, r)); }
-    busy(['checklist', 'phone', 'idea'], 5, `메모 ${memos.length}건을 분류하는 중이에요…`);
-    try { S.supp = (await rows(SHEET.gym, "'보충제 목록'!A2:B")).filter(r => r[0]).map(r => r[0] + (r[1] !== undefined && r[1] !== '' ? ' (' + r[1] + 'mg)' : '')).join(', '); } catch (e) { S.supp = ''; }
-    try { S.names = (await cols(SHEET.ppl, '인물', ['이름', '영어이름'])).filter(p => p['이름']).map(p => p['이름'] + (p['영어이름'] ? '/' + p['영어이름'] : '')).join(', ').slice(0, 3000); } catch (e) { S.names = ''; }
-    const sample = await getSample();
-    if (!sample) throw { message: '이 화면에서는 Claude를 부를 수 없어요' };
-    const today = ymd(new Date());
-    const prompt = `너는 개인 비서 앱의 '정리 비서'야. 사용자가 하루 동안 적은 한 줄 메모를 분류해서 각 앱에 넣을 행으로 바꿔.
+const CAT_TYPE = { '식사': 'meal', '수면': 'sleep', '컨디션': 'cond', '할일': 'todo', '지출': 'expense', '만남': 'people', '일기': 'other' };
+function classifyPrompt(memos, forced) {
+  const today = ymd(new Date());
+  return `너는 개인 비서 앱의 '정리 비서'야. 사용자가 하루 동안 적은 한 줄 메모를 분류해서 각 앱에 넣을 행으로 바꿔.
 오늘 날짜: ${today} (한국 시간). 메모 시각을 보고 날짜와 끼니를 정해.
 분류(type): meal(먹은 음식·음료), sleep(잠), cond(음주·카페인·보충제·통증·컨디션·운동 강도 소감·기타 몸 상태), todo(할 일·챙길 것), expense(돈을 쓴 내역), people(가족이 아닌 사람을 만난 일·약속·연락·소식), other(위 어디에도 안 맞는 일상·생각·기분 = 일기 재료).
 가족(아이·딸·아들·아내·남편·부모님 등)과 함께한 일상(식사·놀이·외출)은 people이 아니라 other로. 가족과 먹은 음식은 meal도 함께 만들 수 있어.
-사용자가 정한 분류가 있으면 따르되 명백히 틀리면 고쳐. 날짜는 모두 YYYY-MM-DD.
+고정분류가 있는 메모는 반드시 그 type으로 item을 만들어(고정분류가 meal이면 rows는 meal 형식). 같은 메모에 다른 종류도 섞여 있으면 그건 추가 item으로 만들어도 돼. 날짜는 모두 YYYY-MM-DD.
 JSON만 답해: {"items":[{"memoId":"","type":"","summary":"한 줄 요약","rows":[...]}]}
 rows 형식:
 - meal: [{"날짜":"","끼니":"아침|점심|저녁|간식","음식":"","양":"","칼로리":숫자,"탄수g":숫자,"단백질g":숫자,"지방g":숫자,"메모":"추정값. 기준 설명","카페인mg":숫자 또는 ""}] 음식마다 한 행, 영양값은 일반적인 1인분 기준 추정. 커피·에너지음료·녹차·콜라 등 카페인이 든 음료는 카페인mg에 일반적인 함량 추정치(숫자만)를 꼭 넣고, 디카페인·제로카페인은 0, 카페인 없는 음식은 "".
@@ -679,13 +689,50 @@ rows 형식:
 등록된 사람(이름/영어이름): ${S.names || '(없음)'}
 등록된 보충제(이름 (카페인mg)): ${S.supp || '(없음)'}
 메모:
-${memos.map(m => JSON.stringify({ memoId: m.id, 시각: m.at, 분류: m.cat || '', 내용: m.text })).join('\n')}`;
+${memos.map(m => JSON.stringify({ memoId: m.id, 시각: m.at, 고정분류: forced[m.id] || '', 내용: m.text })).join('\n')}`;
+}
+async function classifySend() {
+  const memos = S.memos || []; if (!memos.length) return;
+  S.phase = 'work'; setSheet(false);
+  try {
+    /* 다른 기기가 같은 메모를 보내지 않게 잠그기 */
+    const now0 = iso(new Date()); S.locked = [];
+    for (const m of memos) { if (await setMemo(m.id, ['전송중', '잠금:' + DEVICE, now0])) S.locked.push(m.id); }
+    if (memos.length >= 10) { say(pz('surprise', 4), `${memos.length}건이나 모였네요! 금방 나눠 볼게요.`); await new Promise(r => later(1200, r)); }
+    busy(['checklist', 'phone', 'idea'], 5, `메모 ${memos.length}건을 분류하는 중이에요…`);
+    try { S.supp = (await rows(SHEET.gym, "'보충제 목록'!A2:B")).filter(r => r[0]).map(r => r[0] + (r[1] !== undefined && r[1] !== '' ? ' (' + r[1] + 'mg)' : '')).join(', '); } catch (e) { S.supp = ''; }
+    try { S.names = (await cols(SHEET.ppl, '인물', ['이름', '영어이름'])).filter(p => p['이름']).map(p => p['이름'] + (p['영어이름'] ? '/' + p['영어이름'] : '')).join(', ').slice(0, 3000); } catch (e) { S.names = ''; }
+    const sample = await getSample();
+    if (!sample) throw { message: '이 화면에서는 Claude를 부를 수 없어요' };
+    const today = ymd(new Date());
+    const forced = {}; memos.forEach(m => { const t = CAT_TYPE[m.cat]; if (t) forced[m.id] = t; });
+    const prompt = classifyPrompt(memos, forced);
     const res = await sample.json(prompt, { modelTier: 'default' });
     const items = (res && Array.isArray(res.items) ? res.items : []).filter(it => TYPE[it.type] && memos.some(m => m.id === it.memoId));
     S.items = items.map(it => ({ ...it, on: true, rows: Array.isArray(it.rows) ? it.rows : [] }));
+    /* 고정한 분류가 빠졌으면 그 메모만 다시 정리 */
+    for (const m of memos) { const t = forced[m.id]; if (t && t !== 'other' && !S.items.some(it => it.memoId === m.id && it.type === t)) { const more = await reclassifyOne(m, t, sample); S.items = S.items.filter(it => it.memoId !== m.id).concat(more); } else if (t === 'other' && !S.items.some(it => it.memoId === m.id && it.type === 'other')) { S.items = S.items.filter(it => it.memoId !== m.id).concat([{ memoId: m.id, type: 'other', summary: m.text.slice(0, 40), rows: [], on: true }]); } }
     S.phase = 'main'; say(pz('handoff', 2), '앱별로 나눴어요. 확인하고 보내 주세요.');
     drawSend();
   } catch (e) { S.phase = 'main'; say(4, '분류하다가 문제가 생겼어요.'); setSheet(true, { color: '#5E6B54', kick: '정리 비서', title: '분류 실패', body: `<div class="empty">${esc(errText(e))}</div>`, foot: '<button class="b2" data-act="close">닫기</button><button class="b1" data-act="retrySend">다시 시도</button>' }); }
+}
+async function reclassifyOne(m, type, sample) {
+  sample = sample || await getSample();
+  const res = await sample.json(classifyPrompt([m], { [m.id]: type }), { modelTier: 'default' });
+  const got = (res && Array.isArray(res.items) ? res.items : []).filter(it => it.memoId === m.id && it.type === type);
+  if (!got.length) throw { message: '다시 정리하지 못했어요' };
+  return got.map(it => ({ ...it, on: true, rows: Array.isArray(it.rows) ? it.rows : [] }));
+}
+async function retype(i, type) {
+  const it = S.items[i]; if (!it || it.type === type) return;
+  const m = S.memos.find(x => x.id === it.memoId);
+  if (type === 'other') { S.items[i] = { memoId: it.memoId, type: 'other', summary: it.summary || (m ? m.text.slice(0, 40) : ''), rows: [], on: true }; drawSend(); return; }
+  if (!m) return;
+  busy(['checklist', 'idea'], 5, `'${TYPE[type][0]}'(으)로 다시 정리하는 중이에요…`);
+  $('foot').innerHTML = '<div class="note"><span class="spin"></span>그 메모만 다시 정리하는 중…</div>';
+  try { const more = await reclassifyOne(m, type); S.items.splice(i, 1, ...more); say(pz('handoff', 2), `'${TYPE[type][0]}'(으)로 바꿨어요.`); }
+  catch (e) { say(4, '바꾸지 못했어요. 다시 골라 주세요.'); toast(errText(e)); }
+  drawSend();
 }
 function drawSend() {
   const n = S.items.filter(i => i.on).length;
@@ -698,8 +745,8 @@ function drawSend() {
     color: '#5E6B54', kick: '정리 비서', title: `분류 결과 · ${S.items.length}건`,
     body: S.items.map((it, i) => `<div class="row"><button class="chk${it.on ? '' : ' off'}" data-tog="${i}" aria-label="${esc(TYPE[it.type][0])} 보내기 선택"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></button>
       <span class="x"><b style="font-size:13px">${esc(TYPE[it.type][0])}</b> ${esc(it.summary || '')}<small>${esc(detail(it))}</small></span>
-      ${it.type === 'other' ? `<span class="tag" style="color:${TYPE.other[2]};border-color:${TYPE.other[2]}">일기장</span>` : `<button class="tag" data-dest="${i}" aria-label="보낼 곳 바꾸기" style="background:#fff;cursor:pointer;color:${it.diary ? TYPE.other[2] : TYPE[it.type][2]};border-color:${it.diary ? TYPE.other[2] : TYPE[it.type][2]}">${it.diary ? '일기장만 ▾' : esc(TYPE[it.type][1]) + ' ▾'}</button>`}</div>`).join('') +
-      '<div class="note">오른쪽 꼬리표를 누르면 원래 앱과 \'일기장만\'(다른 앱에 안 적음) 사이를 바꿔요. 식사·수면·컨디션·보충제는 라잇웨잇으로, 만남은 PEOPLEs 수신함으로, 지출은 가계부 대기함(확정은 가계부 앱에서)으로, 할일은 수첩으로 가요. 일기는 다른 앱에 적지 않고 일기장 몫으로 표시만 해요. 영양값은 추정값이에요.</div>',
+      <select class="tag" data-retype="${i}" aria-label="보낼 분류 바꾸기" style="background:#fff;cursor:pointer;color:${TYPE[it.type][2]};border-color:${TYPE[it.type][2]};font-family:inherit">${Object.keys(TYPE).map(k => `<option value="${k}"${k === it.type ? ' selected' : ''}>${esc(TYPE[k][0])}</option>`).join('')}</select></div>`).join('') +
+      '<div class="note">오른쪽 분류를 누르면 다른 분류로 바꿀 수 있어요. 바꾼 메모만 다시 정리해요. 식사·수면·컨디션·보충제는 라잇웨잇으로, 만남은 PEOPLEs 수신함으로, 지출은 가계부 대기함(확정은 가계부 앱에서)으로, 할일은 수첩으로 가요. 일기는 다른 앱에 적지 않고 일기장 몫으로 표시만 해요. 영양값은 추정값이에요.</div>',
     foot: `<button class="b2" data-act="close">취소</button><button class="b1" data-act="sendNow" style="background:var(--sage)">선택한 ${n}건 보내기</button>`
   });
 }
@@ -1116,7 +1163,7 @@ const NOTE_POS_W = [[540, 198, 4], [556, 226, -5], [436, 262, 3], [500, 208, -3]
 let PROP = PROP_P, NOTE_POS = NOTE_POS_P, NOTE_W = 17, lastWait = 0;
 function plantStage(n, any) { if (!n) return any ? 'plant-wilt' : 'plant-0'; return 'plant-' + (n >= 30 ? 5 : n >= 14 ? 4 : n >= 7 ? 3 : n >= 3 ? 2 : 1); }
 const mugStage = tot => tot <= 0 ? 'mug-0' : tot < 400 ? 'mug-1' : 'mug-2';
-function setProp(id, name) { const el = $(id), p = PROP[name]; if (!p) return; el.dataset.name = name; el.src = `img/${name}.png`; Object.assign(el.style, { left: p[0] + 'px', top: p[1] + 'px', width: p[2] + 'px', display: 'block' }); }
+function setProp(id, name) { const el = $(id), p = PROP[name]; if (!p) return; el.dataset.name = name; el.src = `img/${name}.png`; Object.assign(el.style, { left: p[0] + 'px', top: p[1] + 'px', width: p[2] + 'px', display: 'block' }); el.style.clipPath = (typeof LAYOUT === 'undefined' || LAYOUT === 'p') && p[0] + p[2] > 390 ? `inset(0 ${p[0] + p[2] - 390}px 0 0)` : 'none'; }
 function propTone() { const tk = timeKey(); const f = tk === 'evening' ? 'brightness(.8) sepia(.2)' : tk === 'morning' ? 'brightness(.96) sepia(.06)' : 'none'; ['oPlant', 'oMug', 'oNotes'].forEach(i => $(i).style.filter = f); }
 async function loadProps() {
   if (!valid()) return;
@@ -1175,6 +1222,14 @@ async function shoot() {
   clearT(); stopBusy(); setSheet(false);
   await releaseLocks();
   S.phase = 'shoot';
+  if (mode !== 'send') {
+    /* 브리핑·검색: 캡슐 없이 AI 상황실에 접속 */
+    say(mode === 'brief' ? pz('presentation', 0) : pz('magnifier', 0), 'AI 상황실에 접속할게요.');
+    const lc = $('lab'); lc.style.transition = 'opacity .9s'; lc.style.opacity = 0;
+    later(500, () => { labStart(); LAB.link = 1; requestAnimationFrame(() => { lc.style.opacity = 1; }); });
+    later(1900, () => { S.mode = 'idle'; S.phase = ''; location.href = ARTIFACT + '#' + mode; });
+    return;
+  }
   const tube = $('tube'); Object.assign(tube.style, { left: TUBE.left + 'px', top: TUBE.top + 'px', width: TUBE.width + 'px' }); tube.src = TUBEIMG.closed; tube.style.opacity = 1;
   say(pz('capsule', 0), 'Claude로 보낼게요!');
   const cap = $('capsule');
@@ -1253,6 +1308,8 @@ function applyLayout() {
   $('bg').removeAttribute('src'); render();
 }
 fit();
+if (location.hash === '#back') { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => { toast('AI 상황실 작업이 끝났어요'); loadStats(); }, 600); }
+window.addEventListener('pageshow', e => { if (e.persisted) { labStop(); $('lab').style.opacity = ''; S.mode = 'idle'; S.phase = ''; render(); loadStats(); } });
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
@@ -1274,6 +1331,7 @@ document.addEventListener('click', e => {
   if (a === 'hPlant') return showPlant();
   if (a === 'hCork') return showCork();
   if (a === 'hDoor') return showDoor();
+  if (a === 'backApp') { const w = window.open(APP_URL, '_top'); if (!w) window.open(APP_URL, '_blank'); return; }
   if (a === 'saveMemo') return saveMemo();
   if (a === 'memoList') return loadMemoList();
   if (a === 'sendNow') return sendNow();
@@ -1293,6 +1351,7 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'sform') { e.preventDefault(); runSearch($('q').value.trim()); }
   if (e.target.id === 'qform') { e.preventDefault(); const v = $('bq').value; if (v.trim()) askBrief(v); }
 });
+document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.retype) retype(+t.dataset.retype, t.value); });
 document.addEventListener('input', e => { if (e.target.id === 'memo' || e.target.id === 'miniIn') { try { localStorage.setItem(e.target.id === 'memo' ? 'hubDraft' : 'hubMiniDraft', e.target.value); } catch (er) {} } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'miniIn' && !e.shiftKey && !e.isComposing) { e.preventDefault(); miniSave(); return; } if (e.key === 'Enter' && e.target.id === 'memo' && !e.shiftKey && !e.isComposing) { e.preventDefault(); saveMemo(); } });
 
