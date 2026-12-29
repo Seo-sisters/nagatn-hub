@@ -1,6 +1,6 @@
 {
-  "name": "Nagatn Hub",
-  "short_name": "Nagatn",
+  "name": "N-hub",
+  "short_name": "N-hub",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

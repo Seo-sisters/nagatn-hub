@@ -32,10 +32,7 @@ header .sp{flex:1}
 .ico:hover{color:var(--ink)}
 #stagebox{flex:1 1 0;min-height:84px;display:flex;flex-direction:column;align-items:center}
 #stagebox{touch-action:none;-webkit-user-select:none;user-select:none}
-#orb{flex:1 1 0;width:100%;min-height:0}
-#logo{flex:none;width:min(52vw,226px);height:auto;margin:2px 0 18px;overflow:visible;fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px rgba(127,227,255,.75)) drop-shadow(0 0 22px rgba(127,227,255,.35))}
-#logo path{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 1.5s cubic-bezier(.5,0,.2,1) backwards}
-@keyframes draw{from{stroke-dashoffset:1}}
+#orb{flex:1 1 0;width:100%;min-height:0;margin-bottom:10px}
 .b1,.b2{min-height:46px;padding:0 18px;font:600 15px/1.2 var(--ui);text-align:center;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:background .2s,box-shadow .2s}
 .b1{background:var(--ice);border-color:var(--ice);color:#04202b;flex:1;box-shadow:0 0 22px rgba(127,227,255,.28)}
 .b1:hover:not(:disabled){box-shadow:0 0 32px rgba(127,227,255,.5)}
@@ -44,7 +41,6 @@ header .sp{flex:1}
 #panel{display:none;flex-direction:column;flex:0 1 auto;margin:0 10px 10px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:3;animation:rise .42s cubic-bezier(.2,.7,.2,1)}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
 body.open #panel{display:flex;flex:0 0 auto;height:calc(var(--vh) - 52px - clamp(84px,calc(var(--vh)*.27),250px) - 10px)}
-body.open #logo{display:none}
 .ph{flex:none;display:flex;align-items:center;padding:8px 6px 8px 16px;border-bottom:1px solid var(--line2);min-height:60px}
 .ph div{flex:1}.ph h1{margin:0;font:600 19px/1.2 var(--ui)}
 #say{margin:3px 0 0;font:500 13px/1.35 var(--ui);color:var(--ice)}#say.warn{color:var(--amber)}
@@ -81,16 +77,13 @@ details summary{padding:14px 16px;font:500 14px/1.3 var(--ui);color:var(--soft);
 #toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--top) + 58px + env(safe-area-inset-top));max-width:calc(100vw - 32px);width:max-content;padding:10px 16px;background:#0d2a37;border:1px solid var(--ice);font-size:14px;z-index:30;display:none}
 /* 넓은 화면: 폴드 펼침·PC */
 @media (min-width:700px){
- #logo{width:min(26vw,300px);margin-bottom:26px}
  header{padding:0 16px 0 26px}
 }
 @media (min-width:700px) and (min-aspect-ratio:78/100){
  body.open #stagebox{margin-right:min(48vw,560px)}
- body.open #logo{display:block;width:min(22vw,240px);margin-bottom:9vh}
  body.open #panel{position:absolute;right:18px;top:calc(56px + env(safe-area-inset-top));bottom:18px;width:min(48vw,560px);height:auto;margin:0}
  @keyframes rise{from{opacity:0;transform:translateX(28px)}}
 }
-@media (max-height:470px){#logo{display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #home{flex:none;width:100%;max-width:680px;margin:0 auto;padding:0 14px 12px;z-index:2}
 body.open #home{display:none}
@@ -106,7 +99,7 @@ body.open #home{display:none}
 #act:not(.asking) span,#act:not(.asking) #nl{display:none}
 #act.asking #nl{border-color:var(--line);color:var(--ink)}#act.asking #save{background:var(--ice);color:#04202b;box-shadow:0 0 22px rgba(127,227,255,.35)}
 /* 자판이 올라오면 입력칸을 먼저 보이고 나머지는 접음 */
-.kbd #keys,.kbd #count,.kbd #late,.kbd:not(.open) #logo{display:none}.kbd #memo{height:112px}.kbd #stagebox{min-height:48px}
+.kbd #keys,.kbd #count,.kbd #late{display:none}.kbd #memo{height:112px}.kbd #stagebox{min-height:48px}
 #cats{display:flex;overflow-x:auto;padding:0 6px;scrollbar-width:none;border-top:1px solid var(--line2)}
 #cats button{flex:1 0 auto;height:42px;padding:0 5px;font:500 14px/1 var(--ui);color:var(--dim)}
 #link:disabled{opacity:1}
@@ -122,7 +115,7 @@ body.open #home{display:none}
 #menu{position:absolute;right:10px;top:50px;background:#081720;border:1px solid var(--line);min-width:190px;z-index:20;display:none}#menu.on{display:block}
 #menu button{display:flex;justify-content:space-between;width:100%;height:46px;align-items:center;padding:0 16px;font:500 15px/1 var(--ui);color:var(--ink)}#menu button:hover{background:rgba(127,227,255,.1)}#menu em{font-style:normal;color:var(--amber)}
 #late{margin:0 0 12px;padding:13px 15px;background:rgba(24,16,5,.84);border:1px solid rgba(255,180,84,.5)}
-#late b{font:600 15px/1.3 var(--ui);color:var(--amber)}#late p{margin:4px 0 0;font-size:14px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#late b{font:600 15px/1.3 var(--ui);color:var(--amber)}
 #late div{display:flex;gap:8px;margin-top:11px}#late .b1{background:var(--amber);border-color:var(--amber);color:#2a1700;box-shadow:none;min-height:42px}#late .b2{min-height:42px;border-color:rgba(255,180,84,.4)}
 /* PC 미니 입력: 흰 바탕에 입력칸 하나 */
 #mini{display:none}
@@ -143,7 +136,7 @@ body.open #home{display:none}
 <header><button id="link" class="off" data-act="link"><i></i><span id="linkText">Sign in</span></button><span class="sp"></span><span id="clock"></span>
 <button class="ico" data-act="menuBtn" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M10 16h10"/></svg></button>
 <div id="menu"><button data-act="go:log">Memos</button><button data-act="go:updates">App updates<em id="updN"></em></button><button data-act="toMini">Mini input</button><button data-act="login">Reconnect Google</button></div></header>
-<main id="stagebox"><div id="orb" aria-hidden="true"></div><svg id="logo" viewBox="0 0 291 90" role="img" aria-label="Nagatn"><path pathLength="1" d="M4 64V8L42 64V8" style="animation-delay:0.00s"/><path pathLength="1" d="M96 46a18 18 0 1 0-36 0a18 18 0 1 0 36 0M96 28V64" style="animation-delay:0.13s"/><path pathLength="1" d="M150 46a18 18 0 1 0-36 0a18 18 0 1 0 36 0M150 28V69a17 17 0 0 1-33 6" style="animation-delay:0.26s"/><path pathLength="1" d="M204 46a18 18 0 1 0-36 0a18 18 0 1 0 36 0M204 28V64" style="animation-delay:0.39s"/><path pathLength="1" d="M224 12V54a10 10 0 0 0 10 10h5M215 28h22" style="animation-delay:0.52s"/><path pathLength="1" d="M255 64V28M255 45a16 17 0 0 1 32 0V64" style="animation-delay:0.65s"/></svg></main>
+<main id="stagebox"><div id="orb" aria-hidden="true"></div></main>
 <section id="home">
 <div id="late" hidden></div>
 <div id="term"><div id="line"><span aria-hidden="true">&gt;</span><textarea id="memo" rows="5" aria-label="Memo" enterkeyhint="enter"></textarea></div><div id="act"><span role="status">Log this memo?</span><button id="nl" data-act="newLine">New line</button><button id="save" data-act="save">Log</button></div><div id="cats" role="group" aria-label="Type"></div></div>
@@ -860,7 +853,7 @@ async function loadStats() {
   showLink(); showCount(); if (!valid()) return showLate();
   try {
     const [memo, upd] = await Promise.all([rows(SHEET.note, '메모!A2:G'), rows(SHEET.note, '업데이트대기!A2:D')]);
-    waiting = memo.filter(usable).map(toMemo); store.set('hubWait', waiting.map(m => ({ id: m.id, at: m.at, text: m.text.slice(0, 80) })));
+    waiting = memo.filter(usable).map(toMemo); store.set('hubWait', waiting.map(m => ({ at: String(m.at || '').slice(0, 10) })));   /* 알림용: 날짜만, 내용은 저장하지 않음 */
     pendingN = upd.filter(r => r[0] && r[3] !== '완료').length; $('updN').textContent = pendingN || '';
     showCount(); showLate(); purgeSent(memo);
   } catch (e) { toast('Could not refresh: ' + errText(e)); }
@@ -869,8 +862,7 @@ async function loadStats() {
 function showLate() {
   const today = ymd(new Date()), list = (valid() ? waiting : store.get('hubWait', [])).filter(m => String(m.at || '').slice(0, 10) < today), el = $('late');
   if (!list.length || store.get('hubLateSeen', '') === today) { el.hidden = true; return; }
-  const yday = ymd(addDays(new Date(), -1)), only = list.every(m => m.at.slice(0, 10) === yday);
-  el.hidden = false; el.innerHTML = `<b>${list.length} unsent from ${only ? 'yesterday' : 'earlier days'}</b>${list.slice(0, 3).map(m => `<p>${esc(m.text)}</p>`).join('')}<div>${btn('later', 'Later')}${valid() ? btn('lateSend', 'Send now', 1) : btn('login', 'Sign in to send', 1)}</div>`;
+  el.hidden = false; el.innerHTML = `<b>${list.length} memo${list.length > 1 ? 's' : ''} not sent</b><div>${btn('later', 'Later')}${valid() ? btn('lateSend', 'Send now', 1) : btn('login', 'Sign in to send', 1)}</div>`;
 }
 /* 전송된 메모는 72시간 뒤 삭제: 지우기 직전에 다시 읽어 줄 번호를 확인 */
 let purged = false;
@@ -936,6 +928,7 @@ $('act').addEventListener('mousedown', e => e.preventDefault());
 document.addEventListener('keydown', e => { shift = e.shiftKey; if (e.key === 'Escape') { if (S.view !== 'home') return close(); return askLog(false); } if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return; if (e.repeat && /memo|miniIn/.test(e.target.id)) return e.preventDefault(); if (e.target.id === 'memo') { e.preventDefault(); enterKey(); } if (e.target.id === 'miniIn') { e.preventDefault(); miniEnter(); } });
 
 /* ---------- 시작 ---------- */
+store.set('hubWait', store.get('hubWait', []).map(m => ({ at: String(m.at || '').slice(0, 10) })));   /* 예전에 저장된 메모 내용 지우기 */
 const back = takeToken(), start = (location.hash || '').slice(1), tick = () => { $('clock').textContent = hm(new Date()); }; tick(); setInterval(tick, 15000);
 if (root.classList.contains('mini')) { store.set('hubMiniReturn', ''); enterMini(); }
 else {
