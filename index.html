@@ -313,7 +313,6 @@ const Scene = (() => {
 const SHEET = {
   note: '15I5R-ZVgUCBkILKZ8kJmGXBVeVH0nb1PWql2yaqsCnE',
   work: '1z-NNOUfjjjWm_sBoijen6E8aVrPvcvOSXJBiPicJCjw',
-  gym: '1mPf_92YAC_EsnPw0f3ljk_1U-8qC7gV5O5azViiJLP8',
   ppl: '1begKFW_kmTywSSUmSvNyccP4Y0nTv6R_o1_A7fMWYRI',
   bud: '1-yUUhdvxr4DeVduG7zeTAVXyQjQtGrrc3UH7JZveRLA'
 };
@@ -421,7 +420,7 @@ const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '')
 function login() {
   if (!CFG.clientId || CFG.clientId.startsWith('YOUR_')) return toast('Google client ID is missing in config.js');
   const st = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('hubOauthState', st);
-  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: CFG.clientId, redirect_uri: REDIRECT, response_type: 'token', scope: 'https://www.googleapis.com/auth/spreadsheets openid email', include_granted_scopes: 'true', state: st });
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: CFG.clientId, redirect_uri: REDIRECT, response_type: 'token', scope: 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file openid email', include_granted_scopes: 'true', state: st });
 }
 function takeToken() {
   const h = new URLSearchParams((location.hash || '').slice(1));
@@ -448,6 +447,19 @@ async function gs(tool, input) {   /* 값은 보낸 그대로(RAW) 적음 */
   if (tool === 'append_values') return api(`${id}/values/${rg}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, 'POST', { values: input.values });
   if (tool === 'update_values') return api(`${id}/values/${rg}?valueInputOption=RAW`, 'PUT', { values: input.values });
   if (tool === 'update_spreadsheet') return api(`${id}:batchUpdate`, 'POST', { requests: input.requests });
+}
+/* 연도 시트 찾기: drive.file 권한이라 이 앱들(라잇웨잇·허브)이 만든 파일만 보임 */
+const DRIVE_SEES_ALL = false;
+async function findSheets(name) {
+  if (!valid()) { showLink(); throw needLogin('Sign in with Google to reach your sheets'); }
+  const r = await fetch('https://www.googleapis.com/drive/v3/files?' + new URLSearchParams({ q: `name='${name}' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false`, fields: 'files(id,name)' }), { headers: { Authorization: 'Bearer ' + token.v } });
+  if (r.status === 401 || r.status === 403) throw { code: 'scope' };
+  if (!r.ok) throw { code: 'drive' };
+  return ((await r.json()).files || []).filter(f => f.name === name).map(f => f.id);
+}
+async function sheetTitle(id) {
+  try { const f = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=trashed`, { headers: { Authorization: 'Bearer ' + token.v } }); if (f.ok && (await f.json()).trashed) return ''; } catch (e) {}
+  try { return ((await api(id + '?fields=properties.title')).properties || {}).title || ''; } catch (e) { if (e.code === 'login') throw e; return ''; }
 }
 async function callWorker(body) {
   if (!CFG.workerUrl || CFG.workerUrl.includes('YOUR')) throw { message: 'Worker address is missing in config.js' };
@@ -481,6 +493,36 @@ const exitBtn = () => '';
 const doneFoot = () => btn('close', 'Done', 1);
 const claudeBtn = k => btn('claude:' + k, 'Open in Claude');
 
+/* ---------- 라잇웨잇 연도별 시트 ('운동기록 YYYY') ----------
+   시트 ID를 고정하지 않고 기록 날짜의 연도로 찾음. 그 연도 시트가 없으면 다른 해에 쓰지 않고 오류 */
+const GYM = {};
+const yearOf = d => String(d || '').slice(0, 4);
+let gymLine = Promise.resolve();   /* 여러 곳에서 동시에 불러도 한 번씩 차례로 */
+function gymId(y) { if (GYM[y]) return Promise.resolve(GYM[y]); const p = gymLine.then(() => GYM[y] || lookup(y)); gymLine = p.catch(() => {}); return p; }
+async function lookup(y) {
+  const name = '운동기록 ' + y, map = await prefGet('gymSheets') || {}, known = map[y]; let id = '', why = '';
+  try {
+    const hit = await findSheets(name);   /* 드라이브에서 이름이 똑같은 시트만 (휴지통 제외) */
+    if (hit.length > 1 && !hit.includes(known)) throw { code: 'twin', message: `There are ${hit.length} sheets named "${name}". Keep one and try again` };
+    id = hit.includes(known) ? known : hit[0] || '';
+  } catch (e) { if (e && (e.code === 'login' || e.code === 'twin')) throw e; why = (e && e.code) || 'drive'; }
+  /* 드라이브에서 못 찾으면 수첩 '설정'에 적힌 주소를 쓰되, 시트 이름의 연도가 맞을 때만 */
+  if (!id && known && (why || !DRIVE_SEES_ALL) && await sheetTitle(known) === name) id = known;
+  if (!id) throw why === 'scope' ? { code: 'login', message: `Sign in again so the app can look for "${name}"` } : why ? { code: 'no_year', message: `Could not look for "${name}" in Drive. Nothing was written` } : { code: 'no_year', message: `"${name}" was not found. Sync Lightweight to create it, then try again. Nothing was written` };
+  GYM[y] = id; if (known !== id) { map[y] = id; await prefSet('gymSheets', map); }
+  return id;
+}
+/* 읽기: 여러 해를 이어서, 각 시트에서는 그 해 날짜의 행만 (예전에 잘못 섞인 행 제외). 없는 해는 건너뜀 */
+async function gymRows(range, years) {
+  const out = [];
+  for (const y of years) { let id; try { id = await gymId(y); } catch (e) { if (e.code === 'no_year') continue; throw e; } out.push(...(await rows(id, range)).filter(r => yearOf(r[0]) === String(y))); }
+  return out;
+}
+/* 목록 탭(보충제·자주 먹는 음식·목표·최근): 올해 시트, 아직 없으면 작년 시트에서 읽기만 */
+async function gymList(range) { const y = new Date().getFullYear(); let id; try { id = await gymId(y); } catch (e) { if (e.code !== 'no_year') throw e; try { id = await gymId(y - 1); } catch (x) { if (x.code === 'no_year') return []; throw x; } } return rows(id, range); }
+const gymYears = n => { const y = new Date().getFullYear(), p = addDays(new Date(), -n).getFullYear(); return p === y ? [y] : [p, y]; };
+const lastTwo = () => { const y = new Date().getFullYear(); return [y - 1, y]; };
+
 /* ---------- 앱·Claude 화면이 함께 쓰는 누르기 ---------- */
 function common(d) {
   if (d.tog) { const it = S.items[+d.tog]; if (S.busy || S.sending) return true; it.on = !it.on; drawItems(); return true; }
@@ -499,19 +541,20 @@ function classifyPrompt(memos, forced) {
   const today = ymd(new Date());
   return `너는 개인 비서 앱의 메모 분류 담당이야. 사용자가 하루 동안 적은 한 줄 메모를 분류해서 각 앱에 넣을 행으로 바꿔.
 오늘 날짜: ${today} (한국 시간). 메모 시각을 보고 날짜와 끼니를 정해.
-분류(type): meal(먹은 음식·음료), sleep(잠), cond(음주·카페인·보충제·통증·컨디션·운동 강도 소감·기타 몸 상태), todo(할 일·챙길 것), expense(돈을 쓴 내역), people(고정분류가 people인 메모에만 사용), other(위 어디에도 안 맞는 일상·생각·기분·사람 만난 일 = 일기 재료).
+분류(type): meal(먹은 음식·음료. 단백질 쉐이크·프로틴·셀렉스·삼대오백 제품도 meal), sleep(잠), cond(음주·카페인·보충제(크레아틴·비타민D·오메가3 등)·통증·컨디션·운동 강도 소감·기타 몸 상태), todo(할 일·챙길 것), expense(돈을 쓴 내역), people(고정분류가 people인 메모에만 사용), other(위 어디에도 안 맞는 일상·생각·기분·사람 만난 일 = 일기 재료).
 고정분류가 people이 아닌 메모에는 people을 절대 쓰지 마. 사람을 만난 일·약속·소식도 other로 해. 만나서 먹은 음식은 meal도 함께 만들 수 있어.
 모든 메모는 item이 하나 이상 있어야 하고, 어디에도 안 맞으면 other로 해.
 고정분류가 있는 메모는 반드시 그 type으로 item을 만들어(고정분류가 meal이면 rows는 meal 형식). 같은 메모에 다른 종류도 섞여 있으면 그건 추가 item으로 만들어도 돼. 날짜는 모두 YYYY-MM-DD.
 JSON만 답해: {"items":[{"memoId":"","type":"","summary":"한 줄 요약","rows":[...]}]}
+단백질 쉐이크·프로틴(파우더·음료)·셀렉스·삼대오백(3대오백)은 보충제가 아니라 음식이야. 반드시 meal로 만들고 cond에는 넣지 마. 단, 크레아틴·비타민D·오메가3는 어느 브랜드든 cond의 보충제야.
 rows 형식:
-- meal: [{"날짜":"","끼니":"아침|점심|저녁|간식","음식":"","양":"","칼로리":숫자,"탄수g":숫자,"단백질g":숫자,"지방g":숫자,"메모":"추정값. 기준 설명","카페인mg":숫자 또는 ""}] 음식마다 한 행, 영양값은 일반적인 1인분 기준 추정. 커피·에너지음료·녹차·콜라 등 카페인이 든 음료는 카페인mg에 일반적인 함량 추정치(숫자만)를 꼭 넣고, 디카페인·제로카페인은 0, 카페인 없는 음식은 "".
+- meal: [{"날짜":"","끼니":"아침|점심|저녁|간식","음식":"","양":"","칼로리":숫자,"탄수g":숫자,"단백질g":숫자,"지방g":숫자,"메모":"추정값. 기준 설명","카페인mg":숫자 또는 "","사전":"","배수":""}] 음식마다 한 행. 아래 '자주 먹는 음식'의 음식명·별칭과 같은 음식이면 사전에 그 음식명을 글자 그대로, 배수에 기준량의 몇 배인지 숫자로 적어(기준량 1스쿱 30g일 때 1스쿱=1, 반 스쿱=0.5, 60g=2. 양을 안 적었으면 1). 맛·종류가 다르면 같은 음식이 아니니 사전을 비워. 맛을 적지 않은 단백질 쉐이크는 별칭에 '단백질쉐이크'가 있는 음식으로 봐. 사전에 있는 음식은 앱이 영양값을 계산하니 추정하지 마. 사전에 없으면 영양값은 일반적인 1인분 기준 추정. 커피·에너지음료·녹차·콜라 등 카페인이 든 음료는 카페인mg에 일반적인 함량 추정치(숫자만)를 꼭 넣고, 디카페인·제로카페인은 0, 카페인 없는 음식은 "".
 - sleep: [{"날짜":"기상한 날","취침":"HH:MM","기상":"HH:MM","수면시간":숫자 또는 "","상태":"","만족도":숫자 또는 "","메모":""}]
   날짜는 깬 날(전날 밤에 자서 오늘 깼으면 오늘). 수면시간은 시간 단위 소수 1자리(7시간 30분=7.5), 확실하지 않으면 ""(앱이 계산). 상태는 다음 중 해당하는 것만 쉼표로: ${SLEEP_STATES.join(', ')}. 목록에 없는 표현은 메모에. 만족도는 메모에 드러날 때만 1~5 정수, 아니면 "".
 - cond: [{"날짜":"","시각":"HH:MM 또는 \"\"","종류":"${COND_KINDS.join('|')}","내용":"","양":"","메모":""}]
   음주: 내용=술 종류, 양=자유(예 1.5병, 500cc×3). 카페인: 내용=음료명, 양=mg 숫자만(일반적인 함량으로 추정, 메모에 추정 표시). 통증: 내용=부위·동작, 양=1~10. 컨디션: 내용=짧은 설명, 양=1~5. 세션RPE: 내용=운동 이름, 양=1~10. 메모: 그 외.
   보충제: 운동 전후 포함 모든 보충제. 내용=제품명만(아래 '등록된 보충제' 이름이 맞으면 그 이름 그대로, 없으면 사용자가 쓴 이름), 양=카페인 mg 숫자만(카페인 없으면 0, 모르면 ""; 등록된 보충제는 "" 가능, 목록에 없는 새 보충제면 알 때 mg), 메모=복용량(예 1스쿱, 2알). 시각은 메모에 있으면 HH:MM, 없으면 "".
-  카페인 음료를 meal(식단)로도 넣으면 cond에는 넣지 마(중복 합산 방지). 커피·에너지음료는 meal로만 넣어. 보충제는 meal에 넣지 말고 cond의 보충제로만. 보충제가 아닌 것의 시각은 메모에 있을 때만.
+  카페인 음료를 meal(식단)로도 넣으면 cond에는 넣지 마(중복 합산 방지). 커피·에너지음료는 meal로만 넣어. 보충제(크레아틴·비타민D·오메가3 등)는 meal에 넣지 말고 cond의 보충제로만. 단백질 쉐이크·프로틴·셀렉스·삼대오백은 보충제가 아니니 여기 넣지 마. 보충제가 아닌 것의 시각은 메모에 있을 때만.
 - todo: [{"내용":"","기한":"YYYY-MM-DD 또는 빈 문자열"}]
 - expense: [{"날짜":"","금액":숫자,"적요":"","추천분류":"대분류 > 소분류","추천계좌":"메모에 있으면, 없으면 빈 문자열"}]
 - people: [{"날짜":"YYYY-MM-DD 또는 \"\"","제목":"짧은 제목","유형":"식사/술자리|모임/행사|업무 미팅|경조사|기타","참석자":["이름"],"장소":"","요약":"[이름] 내용 / [이름] 내용","다음에":"항목1 / 항목2","한줄":"누구와 무엇을 했는지 한 줄"}]
@@ -519,6 +562,7 @@ rows 형식:
 - other: [] (일기 재료: 다른 앱에 적지 않고 일기장 몫으로 표시만 함)
 메모 하나에 여러 종류가 섞이면 같은 memoId로 item을 여러 개 만들어.
 등록된 사람(이름/영어이름): ${S.names || '(없음)'}
+자주 먹는 음식(음식명 | 별칭 | 기준량): ${(S.foods || []).map(f => [f.name, f.alias.join(', '), f.unit].join(' | ')).join(' / ') || '(없음)'}
 등록된 보충제(이름 (카페인mg)): ${S.supp || '(없음)'}
 메모:
 ${memos.map(m => JSON.stringify({ memoId: m.id, 시각: m.at, 고정분류: forced[m.id] || '', 내용: m.text })).join('\n')}`;
@@ -534,7 +578,35 @@ async function startSend() {
     status(`${n} waiting`); panel('Send', memoGroups(S.memos), (claudeBtn('send') || exitBtn()) + btn('classify', 'Sort', 1));
   } catch (e) { if (run === S.run) fail('Could not read memos', e, 'startSend'); }
 }
-const askItems = async (memos, forced) => { const r = await ask(classifyPrompt(memos, forced)); if (!r || !Array.isArray(r.items)) throw { message: 'Claude did not return a usable answer. Try again' }; return r.items.filter(it => it && TYPE[it.type] && memos.some(m => m.id === it.memoId)).map(it => ({ memoId: it.memoId, type: it.type, summary: it.summary || '', on: true, rows: Array.isArray(it.rows) ? it.rows.filter(x => x && typeof x === 'object') : [] })); };
+/* 자주 먹는 음식: 추정하지 않고 표의 값 × 배수 */
+async function loadFoods() { const n = v => { const x = parseFloat(String(v ?? '').replace(/,/g, '')); return Number.isFinite(x) ? x : ''; }; S.foods = (await gymList("'자주 먹는 음식'!A2:H")).filter(r => r[0]).map(r => ({ name: String(r[0]).trim(), alias: String(r[1] || '').split(',').map(a => a.trim()).filter(Boolean), unit: r[2] || '', v: [n(r[3]), n(r[4]), n(r[5]), n(r[6])] })); }
+const flat = t => String(t || '').toLowerCase().replace(/[\s()·,_-]/g, '').replace(/3대오백/g, '삼대오백').replace(/셰이크/g, '쉐이크').replace(/레모네이드/g, '레몬에이드');
+function findFood(r) { const L = S.foods || [], a = flat(r['사전']), b = flat(r['음식']); return L.find(f => a && flat(f.name) === a) || L.find(f => b && [f.name, ...f.alias].some(x => flat(x) === b)) || L.find(f => b && f.alias.some(x => flat(x) === b.replace(/맛$/, ''))); }
+function times(r, f) {
+  const given = parseFloat(r['배수']); if (given > 0 && given <= 20) return given;
+  const q = String(r['양'] || ''), g = t => (String(t).match(/([\d.]+)\s*g/i) || [])[1]; if (g(q) && g(f.unit)) return +g(q) / +g(f.unit);
+  if (/반/.test(q)) return .5; const fr = q.match(/(\d+)\s*\/\s*(\d+)/); if (fr && +fr[2]) return +fr[1] / +fr[2];
+  const n = parseFloat(q); return n > 0 && n <= 20 ? n : 1;
+}
+function fromFood(r) {
+  const f = findFood(r), { 사전: _a, 배수: _b, ...rest } = r; if (!f) return rest;
+  const k = Math.round(times(r, f) * 100) / 100, x = v => v === '' ? '' : Math.round(v * k * 100) / 100;
+  return { ...rest, 음식: f.name, 양: r['양'] || (k === 1 ? f.unit : `${f.unit} × ${k}`), 칼로리: x(f.v[0]), 탄수g: x(f.v[1]), 단백질g: x(f.v[2]), 지방g: x(f.v[3]), 메모: `자주 먹는 음식 값 × ${k}`, 표: k };
+}
+const SUPP = /크레아틴|크레이틴|비타민\s*(d|디)|오메가\s*(3|쓰리)?/i, PROTEIN = /쉐이크|셰이크|프로틴|단백질|protein|셀렉스|삼대오백|3대오백/i;
+const isFood = n => PROTEIN.test(n) && !SUPP.test(n);
+async function askRaw(memos, forced) { const r = await ask(classifyPrompt(memos, forced)); if (!r || !Array.isArray(r.items)) throw { message: 'Claude did not return a usable answer. Try again' }; return r.items.filter(it => it && TYPE[it.type] && memos.some(m => m.id === it.memoId)).map(it => ({ memoId: it.memoId, type: it.type, summary: it.summary || '', on: true, rows: Array.isArray(it.rows) ? it.rows.filter(x => x && typeof x === 'object') : [] })); }
+async function askItems(memos, forced) {
+  let items = await askRaw(memos, forced);
+  /* 단백질 제품이 보충제로 분류되면 식단으로 다시 정리 (직접 Body를 고른 메모는 그대로) */
+  const wrong = it => it.type === 'cond' && forced[it.memoId] !== 'cond' && it.rows.some(r => r['종류'] === '보충제' && isFood(String(r['내용'] || '')));
+  for (const id of new Set(items.filter(wrong).map(it => it.memoId))) {
+    const m = memos.find(x => x.id === id), meal = (await askRaw([m], { ...forced, [id]: 'meal' })).filter(it => it.type === 'meal' && it.rows.length);
+    if (!meal.length) throw { message: 'Could not sort a protein item as Meal. Try again' };
+    items = items.map(it => wrong(it) && it.memoId === id ? { ...it, rows: it.rows.filter(r => !(r['종류'] === '보충제' && isFood(String(r['내용'] || '')))) } : it).filter(it => it.memoId !== id || (it.type !== 'meal' && (it.type !== 'cond' || it.rows.length))).concat(meal);
+  }
+  return items.map(it => it.type === 'meal' ? { ...it, rows: it.rows.map(fromFood) } : it);
+}
 const diary = m => ({ memoId: m.id, type: 'other', summary: m.text.slice(0, 60), rows: [], on: true });
 async function classify() {
   const run = S.run, gone = () => { if (run !== S.run) { releaseLocks(); return true; } };
@@ -543,7 +615,8 @@ async function classify() {
     const mine = await lockMemos(S.memos.map(m => m.id)); if (gone()) return;
     S.memos = S.memos.filter(m => mine.has(m.id)); if (!S.memos.length) return startSend();
     status(`Sorting ${S.memos.length}`, 'busy');
-    try { S.supp = (await rows(SHEET.gym, "'보충제 목록'!A2:B")).filter(r => r[0]).map(r => r[0] + (r[1] !== undefined && r[1] !== '' ? ' (' + r[1] + 'mg)' : '')).join(', '); } catch (e) { S.supp = ''; }
+    await loadFoods();
+    try { S.supp = (await gymList("'보충제 목록'!A2:B")).filter(r => r[0]).map(r => r[0] + (r[1] !== undefined && r[1] !== '' ? ' (' + r[1] + 'mg)' : '')).join(', '); } catch (e) { S.supp = ''; }
     /* '만남'을 직접 고른 메모가 있을 때만 PEOPLEs 이름을 읽음 */
     await loadNames(S.memos.some(m => m.cat === '만남'));
     const forced = {}; S.memos.forEach(m => { if (CAT_TYPE[m.cat]) forced[m.id] = CAT_TYPE[m.cat]; });
@@ -563,6 +636,7 @@ async function classify() {
 }
 async function loadNames(need) { if (S.names || !need) return; try { S.names = (await cols(SHEET.ppl, '인물', ['이름', '영어이름'])).filter(p => p['이름']).map(p => p['이름'] + (p['영어이름'] ? '/' + p['영어이름'] : '')).join(', ').slice(0, 3000); } catch (e) { S.names = ''; } }
 async function redo(m, type) {
+  if (!S.foods) await loadFoods();
   await loadNames(type === 'people');
   const got = (await askItems([m], { [m.id]: type })).filter(it => it.type === type && it.rows.length);
   if (!got.length) throw { message: `Could not sort this memo as ${TYPE[type][0]}` };
@@ -578,7 +652,7 @@ async function retype(i, type) {
 }
 function drawItems() {
   const top = $('body').scrollTop, n = S.items.filter(i => i.on).length;   /* 다시 그려도 보던 위치 그대로 */
-  const detail = it => it.type === 'meal' ? it.rows.map(r => [r['끼니'], r['음식'], r['칼로리'] ? r['칼로리'] + 'kcal' : '', Number(r['카페인mg']) ? '카페인 ' + r['카페인mg'] + 'mg' : ''].filter(Boolean).join(' ')).join(' / ')
+  const detail = it => it.type === 'meal' ? it.rows.map(r => [r['끼니'], r['음식'], r['칼로리'] ? r['칼로리'] + 'kcal' : '', r['표'] ? '(표 값 × ' + r['표'] + ')' : '', Number(r['카페인mg']) ? '카페인 ' + r['카페인mg'] + 'mg' : ''].filter(Boolean).join(' ')).join(' / ')
     : it.type === 'expense' ? it.rows.map(r => [Number(String(r['금액'] ?? '').replace(/,/g, '') || 0).toLocaleString() + '원', r['적요'], r['추천분류']].filter(Boolean).join(' · ')).join(' / ')
     : it.type === 'cond' ? it.rows.map(r => [r['시각'], r['종류'], r['내용'], r['양'], r['메모']].filter(v => v && v !== '0').join(' ')).join(' / ') : TYPE[it.type][1];
   panel('Send', S.items.map((it, i) => `<div class="row${it.on ? '' : ' off'}"><button class="chk" data-tog="${i}" aria-pressed="${it.on}" aria-label="Include"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#04202b" stroke-width="4" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></i></button>
@@ -588,18 +662,22 @@ function drawItems() {
   $('body').scrollTop = top;
 }
 function buildPlan(pick) {
-  const today = ymd(new Date()), now = iso(new Date()), g = { meal: [], sleep: [], cond: [], todo: [], expense: [], people: [] }, dest = {}; let diaryN = 0;
+  const today = ymd(new Date()), now = iso(new Date()), g = { todo: [], expense: [], people: [] }, dest = {}, GYMK = ['meal', 'sleep', 'cond']; let diaryN = 0;
   const hhmm = v => /^\d{1,2}:\d{2}$/.test(String(v || '').trim()) ? String(v).trim().padStart(5, '0') : '';
   const int = (v, lo, hi) => { const n = parseInt(v, 10); return n >= lo && n <= hi ? n : ''; };
   const mg = v => { const n = parseInt(String(v ?? '').replace(/[^\d.]/g, ''), 10); return Number.isFinite(n) ? n : ''; };
   for (const it of pick) {
     const m = S.memos.find(x => x.id === it.memoId); if (!m) continue;
-    (dest[it.memoId] = dest[it.memoId] || new Set()).add(it.type); if (it.type === 'other') diaryN++;
+    const mday = String(m.at || '').slice(0, 10) || today, keys = dest[it.memoId] = dest[it.memoId] || new Set();
+    /* 기록 날짜: 형식이 틀리면 메모를 쓴 날. 새해 무렵 연도만 틀린 날짜는 메모의 연도에 맞춤 */
+    const day = v => { v = String(v || '').trim(); if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(new Date(v))) return mday; const gap = (a, b) => Math.abs(new Date(a) - new Date(b)) / 864e5; if (gap(v, mday) > 300) for (const y of [+yearOf(mday), yearOf(mday) - 1]) { const w = y + v.slice(4); if (w <= mday && gap(w, mday) < 8) return w; } return v; };
+    const put = (k, row) => { const key = k + ':' + yearOf(row[0]); (g[key] = g[key] || []).push(row); keys.add(key); };
+    if (!GYMK.includes(it.type)) keys.add(it.type); if (it.type === 'other') diaryN++;
     for (const r of it.rows) {
-      if (it.type === 'meal') g.meal.push([r['날짜'] || today, r['끼니'] || '', r['음식'] || '', r['양'] || '', r['칼로리'] ?? '', r['탄수g'] ?? '', r['단백질g'] ?? '', r['지방g'] ?? '', r['메모'] || '추정값', mg(r['카페인mg'])]);
+      if (it.type === 'meal') put('meal', [day(r['날짜']), r['끼니'] || '', r['음식'] || '', r['양'] || '', r['칼로리'] ?? '', r['탄수g'] ?? '', r['단백질g'] ?? '', r['지방g'] ?? '', r['메모'] || '추정값', mg(r['카페인mg'])]);
       if (it.type === 'sleep') {
         const st = String(r['상태'] || '').split(',').map(s => s.trim()).filter(Boolean), h = parseFloat(r['수면시간']);
-        g.sleep.push([r['날짜'] || today, hhmm(r['취침']), hhmm(r['기상']), h > 0 && h < 24 ? Math.round(h * 10) / 10 : '', st.filter(s => SLEEP_STATES.includes(s)).join(', '), int(r['만족도'], 1, 5), [r['메모'] || '', st.filter(s => !SLEEP_STATES.includes(s)).join(', ')].filter(Boolean).join(' · '), '']);
+        put('sleep', [day(r['날짜']), hhmm(r['취침']), hhmm(r['기상']), h > 0 && h < 24 ? Math.round(h * 10) / 10 : '', st.filter(s => SLEEP_STATES.includes(s)).join(', '), int(r['만족도'], 1, 5), [r['메모'] || '', st.filter(s => !SLEEP_STATES.includes(s)).join(', ')].filter(Boolean).join(' · '), '']);
       }
       if (it.type === 'cond') {
         const kind = COND_KINDS.includes(r['종류']) ? r['종류'] : '메모'; let amt = r['양'] ?? '', tm = hhmm(r['시각']);
@@ -607,7 +685,7 @@ function buildPlan(pick) {
         if (kind === '보충제' && !tm) tm = String(m.at || '').slice(11, 16);
         if (kind === '통증' || kind === '세션RPE') amt = int(amt, 1, 10);
         if (kind === '컨디션') amt = int(amt, 1, 5);
-        g.cond.push([r['날짜'] || today, tm, kind, r['내용'] || '', amt, r['메모'] || '', '']);
+        put('cond', [day(r['날짜']), tm, kind, r['내용'] || '', amt, r['메모'] || '', '']);
       }
       if (it.type === 'todo') g.todo.push([today, r['내용'] || '', r['기한'] || '', '대기', it.memoId]);
       if (it.type === 'expense') g.expense.push([today, r['날짜'] || today, Number(String(r['금액'] ?? '').replace(/,/g, '')) || r['금액'] || '', r['적요'] || '', r['추천분류'] || '', r['추천계좌'] || '', '대기', it.memoId]);
@@ -618,14 +696,14 @@ function buildPlan(pick) {
       }
     }
   }
-  const to = { meal: [SHEET.gym, '식단!A1'], sleep: [SHEET.gym, '수면!A1'], cond: [SHEET.gym, "'컨디션 기록'!A1"], todo: [SHEET.note, '할일!A1'], expense: [SHEET.note, '가계부대기!A1'], people: [SHEET.ppl, '수신함!A1'] };
-  return { steps: Object.keys(to).filter(k => g[k].length).map(k => ({ k, to: to[k], rows: g[k], ok: false })), dest, diaryN, marked: new Set() };
+  const TAB = { meal: '식단!A1', sleep: '수면!A1', cond: "'컨디션 기록'!A1" }, to = { todo: [SHEET.note, '할일!A1'], expense: [SHEET.note, '가계부대기!A1'], people: [SHEET.ppl, '수신함!A1'] };
+  return { steps: Object.keys(g).filter(k => g[k].length).sort((a, b) => !to[b] - !to[a]).map(k => { const [t, y] = k.split(':'); return { k, t, y, to: y ? ['', TAB[t]] : to[k], rows: g[k], ok: false }; }), dest, diaryN, marked: new Set() };
 }
 /* 다 적힌 메모만 '전송됨'으로. 중간에 끊기면 이미 적은 시트는 건너뛰고 남은 것만 다시 보냄(중복 방지) */
 async function markSent(p) {
   const left = new Set(p.steps.filter(s => !s.ok).map(s => s.k)), now = iso(new Date());
   const ids = Object.keys(p.dest).filter(id => !p.marked.has(id) && ![...p.dest[id]].some(k => left.has(k)));
-  await setMemos(ids.map(id => [id, ['전송됨', [...p.dest[id]].map(k => TYPE[k][1]).join(', '), now]])); ids.forEach(id => p.marked.add(id));
+  await setMemos(ids.map(id => [id, ['전송됨', [...new Set([...p.dest[id]].map(k => TYPE[k.split(':')[0]][1]))].join(', '), now]])); ids.forEach(id => p.marked.add(id));
 }
 async function sendNow() {
   if (S.sending || S.busy) return; S.sending = true; $('foot').innerHTML = ''; $('toast').style.display = 'none'; status('Sending', 'busy');
@@ -637,17 +715,18 @@ async function sendNow() {
       S.plan = buildPlan(pick);
     }
     const p = S.plan;
+    for (const s of p.steps) if (s.y && !s.to[0]) s.to[0] = await gymId(s.y);   /* 연도 시트를 모두 찾은 뒤에만 쓰기 시작 */
     for (const s of p.steps) if (!s.ok) { await append(s.to[0], s.to[1], s.rows); s.ok = true; }
     await markSent(p);
     S.locked = S.locked.filter(id => !p.marked.has(id)); await releaseLocks();
     S.sending = false; Scene.orbit(S.memos.filter(m => !p.marked.has(m.id)).length); status(`${p.marked.size} sent`, 'done');
-    panel('Send', `<p class="lead">메모 ${p.marked.size}건을 보냈어요.</p>` + p.steps.map(s => `<div class="row"><span class="x">${TYPE[s.k][1]}</span><span class="v">${s.rows.length}</span></div>`).join('') + (p.diaryN ? `<div class="row"><span class="x">일기장 몫으로 표시</span><span class="v">${p.diaryN}</span></div>` : '') + (p.steps.some(s => s.k === 'expense') ? '<p class="hint">Confirm spending in the budget app.</p>' : ''), doneFoot());
+    panel('Send', `<p class="lead">메모 ${p.marked.size}건을 보냈어요.</p>` + p.steps.map(s => `<div class="row"><span class="x">${TYPE[s.t][1]}${s.y ? ' ' + s.y : ''}</span><span class="v">${s.rows.length}</span></div>`).join('') + (p.diaryN ? `<div class="row"><span class="x">일기장 몫으로 표시</span><span class="v">${p.diaryN}</span></div>` : '') + (p.steps.some(s => s.k === 'expense') ? '<p class="hint">Confirm spending in the budget app.</p>' : ''), doneFoot());
     S.plan = null; S.items = [];
   } catch (e) {
     S.sending = false; const p = S.plan, some = p && p.steps.some(s => s.ok);
     if (some) { try { await markSent(p); } catch (x) {} S.locked = S.locked.filter(id => !p.dest[id]); }
     status(some ? 'Partly sent. Retry sends only the rest' : 'Sending failed', 'warn'); toast(errText(e));
-    if (!some) { S.plan = null; drawItems(); } else $('foot').innerHTML = btn('sendNow', 'Retry the rest', 1);
+    if (!some) { S.plan = null; drawItems(); if (e && (e.code === 'no_year' || e.code === 'twin')) status(errText(e), 'warn'); if (e && e.code === 'login') $('foot').innerHTML = btn('login', 'Sign in', 1); } else $('foot').innerHTML = btn('sendNow', 'Retry the rest', 1);
   }
 }
 
@@ -659,12 +738,12 @@ async function gather(T) {
   const morning = d.getHours() < 12;
   const need = (t, f) => T.has(t) ? f() : Promise.resolve([]);
   const both = f => (T.has('운동') || T.has('수면·컨디션')) ? f() : Promise.resolve([]);
-  const supp = (T.has('운동') || T.has('수면·컨디션')) ? await rows(SHEET.gym, "'보충제 목록'!A2:B").catch(() => []) : [];
-  const sess = (T.has('운동') || T.has('수면·컨디션')) ? await rows(SHEET.gym, '세션!A2:I').catch(() => []) : [];
+  const supp = (T.has('운동') || T.has('수면·컨디션')) ? await gymList("'보충제 목록'!A2:B").catch(() => []) : [];
+  const sess = (T.has('운동') || T.has('수면·컨디션')) ? await gymRows('세션!A2:I', gymYears(3)).catch(() => []) : [];
   const [tasks, events, groups, recent, meals, goals, sleep, cond, todo, bud, upd, persons, meets, bsum, bent] = await Promise.all([
     need('업무·일정', () => rows(SHEET.work, 'tasks!A2:O')), (T.has('업무·일정') || T.has('만남')) ? rows(SHEET.work, 'events!A2:P') : [], need('업무·일정', () => rows(SHEET.work, 'groups!A2:B')),
-    both(() => rows(SHEET.gym, '최근!A2:N8')), need('식사', () => rows(SHEET.gym, '식단!A2:J')), need('식사', () => rows(SHEET.gym, '목표!A2:F')),
-    both(() => rows(SHEET.gym, '수면!A2:H')), both(() => rows(SHEET.gym, "'컨디션 기록'!A2:G")),
+    both(() => gymList('최근!A2:N8')), need('식사', () => gymRows('식단!A2:J', gymYears(2))), need('식사', () => gymList('목표!A2:F')),
+    both(() => gymRows('수면!A2:H', gymYears(6))), both(() => gymRows("'컨디션 기록'!A2:G", gymYears(3))),
     need('업무·일정', () => rows(SHEET.note, '할일!A2:E')), need('지출', () => rows(SHEET.note, '가계부대기!A2:H')), need('앱 업데이트', () => rows(SHEET.note, '업데이트대기!A2:D')),
     need('만남', () => cols(SHEET.ppl, '인물', ['ID', '이름', '영어이름', '소속', '직함', '관계', '생일', '가족관계', '관심사/특징', '마지막 만남', '이슈'])), need('만남', () => cols(SHEET.ppl, '만남기록', ['ID', '날짜', '제목', '장소', '유형', '참석자ID', '참석자명', '대화 요약', '다음에 물어볼 것'])),
     need('지출', () => rows(SHEET.bud, '요약!A1:B40')), need('지출', () => cols(SHEET.bud, '내역', ['날짜', '유형', '통', '계좌', '대구분', '소구분', '금액', '적요', '고정/변동']))
@@ -786,11 +865,11 @@ ${S.deck.length ? '방금 브리핑: ' + JSON.stringify(S.deck) : ''}
 const SOURCES = {
   worklog_tasks: ['워크로그 할일', async () => (await rows(SHEET.work, 'tasks!A2:O')).filter(r => !r[8]).map(r => ({ 제목: r[3], 기한: r[4], 완료: r[5] === 'true', 완료일: r[10], 메모: String(r[11] || '').slice(0, 80) }))],
   worklog_events: ['워크로그 일정', async () => (await rows(SHEET.work, 'events!A2:P')).filter(r => !r[13]).map(r => ({ 제목: r[1], 시작: r[3], 장소: r[6], 메모: String(r[7] || '').slice(0, 80) }))],
-  workout_sessions: ['라잇웨잇 운동 세션', async () => (await rows(SHEET.gym, '세션!A2:N')).map(r => ({ 날짜: r[0], 장소: r[3], 운동분: r[6], 기준갱신: r[11], 골프: r[12], 기록: String(r[13] || '').slice(0, 300) }))],
-  meals: ['라잇웨잇 식단', async () => (await rows(SHEET.gym, '식단!A2:I')).map(r => ({ 날짜: r[0], 끼니: r[1], 음식: r[2], 칼로리: r[4], 단백질g: r[6] }))],
+  workout_sessions: ['라잇웨잇 운동 세션', async () => (await gymRows('세션!A2:N', lastTwo())).map(r => ({ 날짜: r[0], 장소: r[3], 운동분: r[6], 기준갱신: r[11], 골프: r[12], 기록: String(r[13] || '').slice(0, 300) }))],
+  meals: ['라잇웨잇 식단', async () => (await gymRows('식단!A2:I', lastTwo())).map(r => ({ 날짜: r[0], 끼니: r[1], 음식: r[2], 칼로리: r[4], 단백질g: r[6] }))],
   notebook_memos: ['수첩 메모', async () => (await rows(SHEET.note, '메모!A2:G')).map(r => ({ 시각: r[1], 내용: r[2], 상태: r[4], 전송처: String(r[5] || '').startsWith('잠금:') ? '' : r[5] }))],
-  sleep: ['라잇웨잇 수면', async () => (await rows(SHEET.gym, '수면!A2:H')).map(r => ({ 날짜: r[0], 취침: r[1], 기상: r[2], 수면시간: r[3], 상태: r[4], 만족도: r[5], 메모: r[6] }))],
-  condition_log: ['라잇웨잇 컨디션 기록(음주·카페인·보충제·통증·컨디션·세션RPE)', async () => (await rows(SHEET.gym, "'컨디션 기록'!A2:G")).map(r => ({ 날짜: r[0], 시각: r[1], 종류: r[2], 내용: r[3], 양: r[4], 메모: r[5] }))],
+  sleep: ['라잇웨잇 수면', async () => (await gymRows('수면!A2:H', lastTwo())).map(r => ({ 날짜: r[0], 취침: r[1], 기상: r[2], 수면시간: r[3], 상태: r[4], 만족도: r[5], 메모: r[6] }))],
+  condition_log: ['라잇웨잇 컨디션 기록(음주·카페인·보충제·통증·컨디션·세션RPE)', async () => (await gymRows("'컨디션 기록'!A2:G", lastTwo())).map(r => ({ 날짜: r[0], 시각: r[1], 종류: r[2], 내용: r[3], 양: r[4], 메모: r[5] }))],
   budget_pending: ['가계부 대기함', async () => (await rows(SHEET.note, '가계부대기!A2:H')).map(r => ({ 날짜: r[1], 금액: r[2], 적요: r[3], 분류: r[4], 상태: r[6] }))],
   persons: ['PEOPLEs 사람(소속·관계·관심사)', async () => (await cols(SHEET.ppl, '인물', ['이름', '영어이름', '소속', '직함', '관계', '생일', '관심사/특징', '마지막 만남', '메모'])).map(p => ({ ...p, 메모: (p['메모'] || '').slice(0, 100) }))],
   meetings: ['PEOPLEs 만남 기록', async () => (await cols(SHEET.ppl, '만남기록', ['날짜', '제목', '장소', '유형', '참석자명', '대화 요약', '다음에 물어볼 것'])).map(m => ({ ...m, '대화 요약': (m['대화 요약'] || '').slice(0, 200) }))],
